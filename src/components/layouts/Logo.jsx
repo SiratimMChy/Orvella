@@ -13,6 +13,7 @@ const Logo = () => {
                     height={120}
                     loading="eager"
                     priority
+                    className="max-h-14 w-auto"
                     style={{ width: 'auto', height: 'auto' }}
                 />
             </Link>
