@@ -8,13 +8,9 @@ Live demo: https://orvella-zeta.vercel.app
 
 - [Architectural Snapshot](#architectural-snapshot)
 - [Software Architecture](#software-architecture)
-  - [System Context Diagram](#system-context-diagram)
-  - [Layered Boundaries and Dependency Rules](#layered-boundaries-and-dependency-rules)
-  - [Architecture Decision Records](#architecture-decision-records)
-  - [Data Model](#data-model)
-  - [Core Runtime Flows](#core-runtime-flows)
-  - [Security and Trust Boundaries](#security-and-trust-boundaries)
-  - [Business and Pricing Rules](#business-and-pricing-rules)
+  - [System Architecture](#system-architecture)
+  - [Software Architectural Design](#software-architectural-design)
+  - [Data Flow Diagram (DFD)](#data-flow-diagram-dfd)
 - [Project File Architecture](#project-file-architecture)
 - [API Endpoints and Server Actions](#api-endpoints-and-server-actions)
 - [Features](#features)
@@ -45,7 +41,7 @@ Live demo: https://orvella-zeta.vercel.app
 
 Orvella avoids premature microservice overhead by isolating storefront presentation, backend RPC mutations, HTTP integrations, and domain helpers inside strict folder boundaries within one deployable Next.js application. Server Components read directly from MongoDB with zero client waterfall, while write operations pass through authenticated Server Actions or Route Handlers that enforce pricing, ownership, and role invariants on the server.
 
-### System Context Diagram
+### System Architecture
 
 ```mermaid
 flowchart TB
@@ -105,7 +101,7 @@ flowchart TB
   Mail --> SMTP
 ```
 
-### Layered Boundaries and Dependency Rules
+### Software Architectural Design
 
 | Layer | Location | Primary Responsibility | Allowed Dependencies |
 | --- | --- | --- | --- |
@@ -118,195 +114,66 @@ flowchart TB
 | Route Handlers | `src/app/api/` | NextAuth endpoints and Stripe HTTP JSON checkout/verification contracts | `src/lib/`, Stripe SDK, MongoDB |
 | Domain & Libs | `src/lib/` | Pure helpers, database driver, auth callbacks, PDF byte-stream builder, email memos, SMTP transport | Environment config, external SDKs |
 
-### Architecture Decision Records
-
-| ID | Decision | Rationale |
-| --- | --- | --- |
-| ADR-001 | Modular monolith with `< 200` lines per `.js`/`.jsx` file | Keeps components easy to review, locate, and change without introducing network boundaries between domains. |
-| ADR-002 | Authoritative server-side pricing and re-pricing | Cart, COD, and Stripe routes recompute unit prices, shipping, and 5% discounts from MongoDB so client payloads cannot tamper with totals. |
-| ADR-003 | MongoDB `ServerApiVersion.v1` with `strict: true` | Avoids deprecated commands such as `collection.distinct()`; filter options are derived using projected `find()` queries. |
-| ADR-004 | Verified-email Google OAuth account linking | Lets users with an existing email/password account sign in with Google when `profile.email_verified === true`, preserving `_id`, role, password, cart, and order history. |
-| ADR-005 | Two-phase `pending_orders` collection for Stripe | Avoids Stripe's 500-character metadata limit by storing only the 24-character `pendingOrderId` on the session; rolls back on session error and clears `cart` after verification. |
-| ADR-006 | Zero-dependency Node.js PDF receipt generator | Emits valid multi-page A4 `%PDF-1.4` buffers with exact `xref` byte offsets in `receiptPdf.js` + `pdfPrimitives.js` without Chromium or heavy PDF binaries. |
-| ADR-007 | Selective `unoptimized` for external `http(s)` images | Prevents `/_next/image` proxy 500/504 errors from slow third-party image hosts while keeping local assets optimized. |
-| ADR-008 | Lightweight browser event (`orvella:cart-updated`) | Synchronizes Navbar bag counts across `CartButton`, `CartItem`, `CheckOut`, and `payment-success` without Redux or extra network polling. |
-
-### Data Model
-
-```mermaid
-erDiagram
-  USERS ||--o{ CART : owns
-  USERS ||--o{ ORDERS : places
-  PRODUCTS ||--o{ CART : referenced_by
-  ORDERS o|--o| PAYMENTS : settled_by
-  PENDING_ORDERS o|--o| ORDERS : promoted_to
-
-  USERS {
-    ObjectId _id
-    string email
-    string password
-    string provider
-    array providers
-    string role
-    string name
-    string image
-  }
-
-  PRODUCTS {
-    ObjectId _id
-    string title
-    string category
-    string subcategory
-    string brand
-    number price
-    number discount
-    number finalPrice
-    number stock
-    number sold
-    array sizes
-    array colors
-  }
-
-  CART {
-    ObjectId _id
-    ObjectId productId
-    string email
-    number quantity
-    number price
-    string selectedColor
-    string selectedSize
-  }
-
-  ORDERS {
-    ObjectId _id
-    string userEmail
-    array items
-    number subtotal
-    number shippingCost
-    number discount
-    number totalPrice
-    string currency
-    string paymentMethod
-    string paymentStatus
-    string status
-    string transactionId
-  }
-
-  PAYMENTS {
-    ObjectId _id
-    string customerEmail
-    number amount
-    string currency
-    string transactionId
-    string sessionId
-    string paymentStatus
-    date paidAt
-  }
-
-  PENDING_ORDERS {
-    ObjectId _id
-    string userEmail
-    object shippingDetails
-    array items
-    number subtotal
-    number shippingCost
-    number discount
-    number totalPrice
-    date createdAt
-  }
-```
-
-### Core Runtime Flows
-
-#### Stripe Hosted Checkout and Receipt Pipeline
-
-```mermaid
-sequenceDiagram
-  autonumber
-  actor Customer
-  participant Checkout as CheckOut UI
-  participant CreateAPI as POST /api/create-checkout-session
-  participant DB as MongoDB Atlas
-  participant Stripe as Stripe Checkout API
-  participant SuccessUI as /payment-success
-  participant VerifyAPI as POST /api/verify-payment
-  participant Mail as Gmail SMTP
-
-  Customer->>Checkout: Submit shipping form (Stripe)
-  Checkout->>CreateAPI: Post items & shipping details
-  CreateAPI->>DB: Load authoritative product prices
-  CreateAPI->>CreateAPI: Compute subtotal, shipping, 5% discount
-  opt Discount applies (>= 10,000 BDT)
-    CreateAPI->>Stripe: Create one-time coupon
-  end
-  CreateAPI->>DB: Insert temporary pending_orders record
-  CreateAPI->>Stripe: Create Checkout Session (metadata: pendingOrderId)
-  Stripe-->>CreateAPI: Return session.url
-  CreateAPI-->>Checkout: JSON { url, sessionId }
-  Checkout->>Stripe: Redirect customer to hosted payment page
-
-  Stripe-->>SuccessUI: Redirect with ?session_id=...
-  SuccessUI->>VerifyAPI: Verify session_id
-  VerifyAPI->>Stripe: Retrieve Checkout Session
-  VerifyAPI->>DB: Check payments for existing transactionId
-  alt Already processed (page refresh)
-    VerifyAPI-->>SuccessUI: Return existing receipt payload
-  else First verified completion
-    VerifyAPI->>DB: Read pending_orders, insert payments & orders
-    VerifyAPI->>DB: Delete pending_orders & clear user cart
-    VerifyAPI->>VerifyAPI: Generate A4 PDF receipt buffer
-    VerifyAPI->>Mail: Send customer invoice + PDF and admin memo
-    VerifyAPI-->>SuccessUI: Return full receipt payload
-  end
-  SuccessUI->>Customer: Render printable boutique receipt
-```
-
-#### Authentication and Account Linking Flow
+### Data Flow Diagram (DFD)
 
 ```mermaid
 flowchart LR
-  Start["User Sign-In Attempt"] --> Provider{"Provider"}
-  Provider -->|Credentials| Bcrypt["Verify email + bcrypt hash (auth.js)"]
-  Provider -->|Google OAuth| Lookup["Find user by lowercase email"]
-  Lookup --> Exists{"Account exists?"}
-  Exists -->|No| CreateUser["Insert new user (role: user)"]
-  Exists -->|Yes| Match{"Same provider?"}
-  Match -->|Yes| IssueJWT["Issue NextAuth JWT (role, email)"]
-  Match -->|No| Verified{"profile.email_verified === true?"}
-  Verified -->|Yes| Link["$addToSet providers (keep _id, role, data)"]
-  Verified -->|No| Mismatch["Redirect /provider-mismatch"]
-  Bcrypt --> IssueJWT
-  CreateUser --> IssueJWT
-  Link --> IssueJWT
+  Customer["Customer"]
+  Admin["Admin"]
+  Google["Google OAuth"]
+  Stripe["Stripe API"]
+  SMTP["Gmail SMTP"]
+
+  P1("1.0 Auth and Sessions")
+  P2("2.0 Catalog and Search")
+  P3("3.0 Cart and Pricing")
+  P4("4.0 Checkout and Payment")
+  P5("5.0 Orders and Analytics")
+  P6("6.0 PDF Receipt and Email")
+
+  D1[("users")]
+  D2[("products")]
+  D3[("cart")]
+  D4[("pending_orders")]
+  D5[("orders")]
+  D6[("payments")]
+
+  Customer -->|Credentials / Google sign-in| P1
+  P1 <--> Google
+  P1 <--> D1
+  P1 -->|JWT session| Customer
+  P1 -->|Admin JWT session| Admin
+
+  Customer -->|Browse / filter / search| P2
+  Admin -->|Create / update / delete product| P2
+  P2 <--> D2
+  P2 -->|Product listings & details| Customer
+
+  Customer -->|Add / update / remove variant| P3
+  D2 -->|Authoritative price & stock| P3
+  P3 <--> D3
+
+  Customer -->|Shipping & payment choice| P4
+  D3 -->|Cart items| P4
+  D2 -->|Server re-pricing| P4
+  P4 -->|Temp checkout payload| D4
+  P4 <--> Stripe
+  P4 -->|Verified payment record| D6
+  P4 -->|Confirmed order| D5
+  P4 -->|Clear cart & temp order| D3
+  P4 -->|Remove pending record| D4
+  P4 -->|Order summary| P6
+
+  Admin -->|View metrics / update status| P5
+  Customer -->|View / cancel / delete order| P5
+  P5 <--> D5
+  D2 -->|Stock & category mix| P5
+  P5 -->|Status update event| P6
+
+  P6 -->|Invoice + A4 PDF receipt| SMTP
+  SMTP -->|Email notifications| Customer
+  SMTP -->|Order alerts| Admin
 ```
-
-#### Additional Operational Flows
-
-- **Cash on Delivery (COD):** `/checkout` calls `createOrder()` which validates required fields, reads the user's MongoDB cart, computes totals server-side, writes `orders` (`status: "confirmed"`, `paymentStatus: "unpaid"`), clears `cart`, and triggers `sendOrderCreatedEmails()` with the generated PDF receipt attached. Email errors are logged without failing order creation.
-- **Catalog Filtering and Live Search:** `/products` hydrates distinct filter facets via `getFilterOptions()` (projected `find()`) and queries `getFilteredProducts()` with category, size, color, price range, sale flag, debounced search, sort order, and pagination. `Navbar` debounces quick search (250 ms) against `searchProducts()` using escaped regex matching.
-- **Admin Analytics and Fulfillment:** `/dashboard` executes pure `aggregateDashboardData()` server-side over live orders and products to feed KPI cards and `RevenueChart` (`14D`, `4M`, `6M`, `1Y` defaulting to `1Y`). `/orders` updates statuses through an allowlisted Server Action that dispatches status-change email memos. `/add-product` performs admin-guarded CRUD with `revalidatePath()`.
-
-### Security and Trust Boundaries
-
-| Boundary | Enforcement Mechanism | Location |
-| --- | --- | --- |
-| Private route navigation | JWT token verification redirecting guests to `/login?callbackUrl=...` | `src/proxy.js` |
-| Admin pages | Server-side `getServerSession(authOptions)` checking `role === "admin"` | `src/app/dashboard/page.jsx`, `orders/page.jsx`, `add-product/page.jsx` |
-| Admin mutations | Session role gate before every product write and order status update | `src/actions/server/Product.js`, `src/actions/server/order.js` |
-| ObjectId & input safety | 24-hex validation, status allowlist, payload sanitization, regex escaping | `src/lib/productHelpers.js`, `src/lib/orderServerHelpers.js`, `cart.js` |
-| Cross-site scripting in email | HTML entity escaping before interpolating user data into email templates | `src/lib/invoiceShared.js` |
-| Password & secret storage | `bcryptjs` (14 rounds), `.env` gitignored, lazy Stripe initialization | `src/actions/server/auth.js`, `.gitignore`, API routes |
-| Payment integrity | Server re-pricing, `payment_status === "paid"` check, `transactionId` idempotency | `src/lib/stripeHelpers.js`, `src/app/api/verify-payment/route.js` |
-
-### Business and Pricing Rules
-
-| Rule | Implementation |
-| --- | --- |
-| Standard Shipping | `100 BDT` for order subtotals below `5,000 BDT` |
-| Free Shipping Threshold | `0 BDT` when subtotal is `5,000 BDT` or higher |
-| Automatic Bulk Discount | `5%` off subtotal (`Math.floor(subtotal * 0.05)`) at `10,000 BDT` or higher |
-| Cart Quantity Cap | `1` to `10` units per product/variant combination |
-| Stripe Currency & Minimum | Defaults to `BDT` (`STRIPE_CURRENCY` override); enforces `100 BDT` minimum charge |
 
 ## Project File Architecture
 
@@ -488,6 +355,7 @@ orvella/
 │       └── stripeHelpers.js                       # Server re-pricing, line items, receipt builder
 ├── eslint.config.mjs
 ├── jsconfig.json
+├── LICENSE.md
 ├── next.config.mjs
 ├── package.json
 ├── package-lock.json
@@ -654,9 +522,7 @@ This repository is proprietary and not open for public contributions. Pull reque
 
 ## License
 
-Copyright (c) 2026 Siratim Mustakim Chowdhury. All Rights Reserved.
-
-This project, including its source code, UI/UX design, visual identity, layout, logo, graphics, and documentation, is the exclusive intellectual property of the author. No part of this repository or design may be copied, reproduced, modified, distributed, republished, sublicensed, or used—in whole or in part, for personal, educational, or commercial purposes—without prior written permission from the author.
+Copyright (c) 2026 Siratim Mustakim Chowdhury. All rights reserved. This project and its design are my personal work and may not be copied or reused without written permission. See [LICENSE.md](./LICENSE.md) for details.
 
 ## Contact
 
