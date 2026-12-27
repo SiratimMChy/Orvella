@@ -1,22 +1,24 @@
 # Orvella
 
-Full-stack fashion e-commerce platform built with Next.js 16 App Router, React 19, MongoDB, NextAuth, and Stripe. Supports men's, ladies', and kids' apparel browsing with persistent cart variants, client wishlist, light/dark theming, dual checkout (Cash on Delivery and Stripe), automated PDF receipt generation via email, and a role-based admin suite.
+Full-stack fashion e-commerce platform built as a modular monolith on Next.js 16 (App Router), React 19, MongoDB, NextAuth, and Stripe. Covers men's, ladies', and kids' apparel browsing with variant-aware carts, light/dark theming, dual checkout (Cash on Delivery and Stripe BDT), automated A4 PDF receipt emails, and a role-based admin suite.
 
 Live demo: https://orvella-zeta.vercel.app
 
 ## Table of Contents
 
-- [Overview](#overview)
+- [Architectural Snapshot](#architectural-snapshot)
 - [Software Architecture](#software-architecture)
-  - [Layered Overview](#layered-overview)
-  - [Design Principles](#design-principles)
-  - [Request and Integration Diagram](#request-and-integration-diagram)
-  - [Core Application Flows](#core-application-flows)
+  - [System Context Diagram](#system-context-diagram)
+  - [Layered Boundaries and Dependency Rules](#layered-boundaries-and-dependency-rules)
+  - [Architecture Decision Records](#architecture-decision-records)
+  - [Data Model](#data-model)
+  - [Core Runtime Flows](#core-runtime-flows)
+  - [Security and Trust Boundaries](#security-and-trust-boundaries)
+  - [Business and Pricing Rules](#business-and-pricing-rules)
 - [Project File Architecture](#project-file-architecture)
+- [API Endpoints and Server Actions](#api-endpoints-and-server-actions)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
-- [Database Collections](#database-collections)
-- [Server Actions and API Routes](#server-actions-and-api-routes)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Deployment](#deployment)
@@ -25,108 +27,286 @@ Live demo: https://orvella-zeta.vercel.app
 - [License](#license)
 - [Contact](#contact)
 
-## Overview
+## Architectural Snapshot
 
-Orvella runs both storefront rendering and backend mutations inside a single Next.js 16 repository. Read-heavy routes query MongoDB directly through Server Components and Server Actions, while Stripe checkout session creation and payment verification execute through dedicated Route Handlers. Authentication uses NextAuth JWT sessions supporting both email/password credentials and Google OAuth with verified-email account linking.
-
-The interface follows a consistent orange-gradient accent palette (`#F97316` to `#EA580C`) across light (`white` / `#F7F7F8`) and dark (`#0B0C0F` / `#14161B`) themes, with a responsive 2/3/4 column product grid, an inline vector Fabric Loop logo (`Logo.jsx`), custom themed dropdowns (`OrvellaSelect`), a distraction-free auth shell on `/login` and `/register`, and a dedicated sidebar shell (`AdminShell`) for `/dashboard`, `/orders`, and `/add-product`.
+| Attribute | Choice |
+| --- | --- |
+| Architectural Style | Modular monolith (single Next.js 16 App Router deployment) |
+| Rendering Model | Hybrid SSR / Server Components for reads, Client Components for interactivity |
+| Mutation Surface | Next.js Server Actions for internal RPC; Route Handlers for OAuth and Stripe |
+| Persistence | MongoDB Atlas via native driver (`ServerApiVersion.v1`, `strict: true`) |
+| Identity & Sessions | NextAuth JWT sessions (Credentials + Google OAuth with verified account linking) |
+| Payments | Cash on Delivery and Stripe Hosted Checkout (BDT default, coupon-based discounts) |
+| Document & Email Pipeline | Zero-dependency Node.js A4 `%PDF-1.4` generator attached via Nodemailer SMTP |
+| Design System | Tailwind CSS v4 + DaisyUI v5, orange gradient accent (`#F97316` to `#EA580C`), light/dark |
+| Codebase Convention | 130 JS/JSX modules under `src/`, every module strictly under 200 lines |
 
 ## Software Architecture
 
-### Layered Overview
+Orvella avoids premature microservice overhead by isolating storefront presentation, backend RPC mutations, HTTP integrations, and domain helpers inside strict folder boundaries within one deployable Next.js application. Server Components read directly from MongoDB with zero client waterfall, while write operations pass through authenticated Server Actions or Route Handlers that enforce pricing, ownership, and role invariants on the server.
 
-| Layer | Location | Responsibility |
-| --- | --- | --- |
-| Route Protection | `src/proxy.js` | JWT token check via `next-auth/jwt` redirecting unauthenticated requests on `/dashboard`, `/cart`, `/checkout`, and `/my-orders` to `/login` |
-| App Shell and Routing | `src/app/` | App Router pages, route-level loading skeletons, error boundaries, SEO metadata, and favicons |
-| Storefront and Admin Chrome | `src/components/layouts/`, `src/components/admin/` | `SiteShell` (hides storefront chrome on auth/admin routes and print output), sticky `Navbar`, compact `Footer`, and `AdminShell` with responsive sidebar |
-| Feature UI Modules | `src/components/` | Focused client/server modules grouped by domain (`home/`, `products/`, `payment/`, `admin/`, `auth/`, `Cards/`, `Links/`, `contact/`, `ui/`, `providers/`, `skeleton/`) |
-| Static Content Data | `src/data/` | Structured content arrays for FAQ and Why Choose Us pages |
-| Server Actions | `src/actions/server/` | Authenticated RPC-style queries and mutations for auth, products, cart, and orders |
-| API Route Handlers | `src/app/api/` | NextAuth handler plus Stripe Checkout session creation and payment verification endpoints |
-| Domain Libraries and Helpers | `src/lib/` | MongoDB connection, NextAuth options, server helpers, pure analytics aggregation, HTML email memos, SMTP wrapper, and zero-dependency PDF receipt generator |
+### System Context Diagram
 
-### Design Principles
+```mermaid
+flowchart TB
+  subgraph Client["Client Layer (Browser)"]
+    StoreUI["Storefront UI (React 19, Theme & Wishlist)"]
+    AdminUI["Admin Console UI (Dashboard, Orders, Studio)"]
+    EventBus["Browser Event Bus (orvella:cart-updated)"]
+  end
 
-- **Strict Modularity (< 200 lines per source file):** Every `.js` and `.jsx` module under `src/` is split by single responsibility and kept strictly under 200 lines (130 modules total). Feature directories group related sub-components alongside thin container entries (for example, `admin/orders/`, `admin/products/`, `admin/dashboard/`, `home/checkout/`, `home/orders/`, `components/payment/`).
-- **MongoDB Strict API Compatibility:** `src/lib/dbConnect.js` configures `ServerApiVersion.v1` with `strict: true`, so deprecated commands such as `collection.distinct()` are avoided in favor of projected `find()` queries and `countDocuments()`.
-- **Server-Side Pricing Authority:** Cart additions, COD order creation, and Stripe session initialization all recalculate unit prices, shipping (`100 BDT` under `5,000 BDT`), and the 5% bulk discount (`>= 10,000 BDT`) on the server from authoritative MongoDB product records.
-- **Event-Driven Cart Sync Without Heavy Global State:** Successful cart mutations dispatch a lightweight `orvella:cart-updated` browser event so `Navbar` updates its bag count immediately without full reloads or Redux boilerplate.
-- **Zero-Dependency Receipt Generation:** `src/lib/receiptPdf.js` and `src/lib/pdfPrimitives.js` emit valid multi-page A4 `%PDF-1.4` buffers directly in Node.js with exact `xref` byte offsets, keeping deployment bundles small and self-contained.
-- **Editorial Visual Restraint:** Receipts, confirmation modals, transactional email memos, and admin consoles rely on hairline borders, typography, and brand tokens rather than decorative badges or emojis.
+  subgraph Edge["Route Guard Layer"]
+    Proxy["src/proxy.js (NextAuth JWT Guard)"]
+  end
 
-### Request and Integration Diagram
+  subgraph App["Application Layer (Next.js 16 App Router)"]
+    Pages["App Router Pages (SSR & Loading Boundaries)"]
+    Actions["Server Actions (auth, Product, cart, order)"]
+    APIs["Route Handlers (nextauth, create-checkout, verify-payment)"]
+  end
 
-```text
-Browser (Client Components)
-  |
-  |-- Protected route check ---------> src/proxy.js (NextAuth JWT guard)
-  |
-  |-- Page navigation & SSR ---------> Next.js App Router (src/app/)
-  |                                       |
-  |                                       +-- Server Components (Home, Product Details,
-  |                                       |   Cart, My Orders, Admin Dashboard, Orders,
-  |                                       |   Add Product)
-  |                                       |
-  |-- Form & UI mutations -----------> Server Actions (src/actions/server/)
-  |   (auth, catalog, cart, orders)       |-- auth.js    (register/login, bcryptjs)
-  |                                       |-- Product.js (queries, filters, admin CRUD)
-  |                                       |-- cart.js    (variant-aware cart ops)
-  |                                       +-- order.js   (COD create, status, cancel, delete)
-  |                                       |
-  |-- HTTP JSON requests ------------> API Route Handlers (src/app/api/)
-  |                                       |-- auth/[...nextauth]/route.js
-  |                                       |-- create-checkout-session/route.js
-  |                                       +-- verify-payment/route.js
-  |
-  +---------------------------------------+
-                                          |
-                   +----------------------+----------------------+
-                   |                      |                      |
-             MongoDB Atlas             Stripe API            Gmail SMTP
-       (users, products, cart,     (Checkout Sessions,     (Nodemailer memos
-        orders, payments,           Coupons, Payment        + attached A4 PDF
-        pending_orders)             Intents)                receipt)
+  subgraph Domain["Domain & Integration Layer (src/lib/)"]
+    AuthLib["authOptions.js"]
+    Helpers["productHelpers, orderServerHelpers, stripeHelpers, analyticsHelpers"]
+    DB["dbConnect.js (MongoDB Strict Client)"]
+    PDF["receiptPdf.js + pdfPrimitives.js"]
+    Mail["sendEmail.js + orderInvoice.js + AdminInvoice.js"]
+  end
+
+  subgraph External["External Services"]
+    Mongo["MongoDB Atlas"]
+    Google["Google OAuth 2.0"]
+    Stripe["Stripe Checkout & Coupons API"]
+    SMTP["Gmail SMTP"]
+  end
+
+  StoreUI --> Proxy
+  AdminUI --> Proxy
+  StoreUI <--> EventBus
+  Proxy --> Pages
+  StoreUI --> Actions
+  AdminUI --> Actions
+  StoreUI --> APIs
+
+  Pages --> Helpers
+  Pages --> DB
+  Actions --> AuthLib
+  Actions --> Helpers
+  Actions --> DB
+  APIs --> AuthLib
+  APIs --> Helpers
+  APIs --> DB
+
+  Helpers --> PDF
+  Helpers --> Mail
+  AuthLib --> Google
+  DB --> Mongo
+  APIs --> Stripe
+  Mail --> SMTP
 ```
 
-### Core Application Flows
+### Layered Boundaries and Dependency Rules
 
-**Authentication and Verified Account Linking**
-- Credentials signup hashes passwords with `bcryptjs` (14 rounds) and assigns `role: "user"`.
-- Google OAuth checks for an existing user by lowercase email. If a credentials account already exists and Google reports `profile.email_verified === true`, the provider is linked via `$addToSet: { providers: ... }` without replacing `_id`, `password`, `role`, cart items, or orders. Unverified cross-provider attempts redirect to `/provider-mismatch`.
-- NextAuth JWT and session callbacks attach `role` and lowercase `email` to `session.user`.
-- `src/app/dashboard/page.jsx`, `src/app/orders/page.jsx`, and `src/app/add-product/page.jsx` verify `session?.user?.role === "admin"` on the server and redirect unauthorized visitors.
-- `SiteShell` hides storefront header/footer chrome on `/login`, `/register`, `/forgot-password`, and admin routes (`/dashboard`, `/orders`, `/add-product`), and applies `print:hidden` during PDF printing on `/payment-success`.
+| Layer | Location | Primary Responsibility | Allowed Dependencies |
+| --- | --- | --- | --- |
+| Route Guard | `src/proxy.js` | Redirects unauthenticated traffic away from `/dashboard`, `/cart`, `/checkout`, and `/my-orders` | `next-auth/jwt`, `next/server` |
+| App Router Pages | `src/app/` | Route composition, metadata/SEO, loading skeletons, error boundaries, server-side role gates | Components, Server Actions, `src/lib/` |
+| Chrome & Shells | `src/components/layouts/`, `src/components/admin/AdminShell.jsx` | Storefront navigation/footer (`SiteShell`), print hiding, distraction-free auth shell, admin sidebar | UI components, session state, `navData.js` |
+| Feature UI Modules | `src/components/` | Domain-grouped UI containers and sub-components (`home/`, `products/`, `payment/`, `admin/`, `auth/`, `Cards/`, `Links/`, `contact/`, `ui/`) | Shared libs (`orderMeta.js`), Server Actions, APIs |
+| Static Content Data | `src/data/` | Structured FAQ and marketing content decoupled from JSX templates | Icons only where required |
+| Server Actions | `src/actions/server/` | Authenticated RPC queries and mutations with validation, authorization, and `revalidatePath()` | `src/lib/`, MongoDB, NextAuth session |
+| Route Handlers | `src/app/api/` | NextAuth endpoints and Stripe HTTP JSON checkout/verification contracts | `src/lib/`, Stripe SDK, MongoDB |
+| Domain & Libs | `src/lib/` | Pure helpers, database driver, auth callbacks, PDF byte-stream builder, email memos, SMTP transport | Environment config, external SDKs |
 
-**Catalog Discovery, Variants, and Live Cart Sync**
-- Listing routes (`/products`, `/men`, `/ladies`, `/kids`) render a responsive 2-column (mobile), 3-column (tablet), and 4-column (desktop) grid backed by `ProductCard`.
-- `/products` loads available sizes, colors, and categories via `getFilterOptions()`, supports debounced search, category/size/color/price/sale filters, sorting, active filter chips, and pagination through `getFilteredProducts()`.
-- `Navbar` live search debounces user input (250 ms) and invokes `searchProducts()`, which escapes regex input and matches `title`, `category`, `brand`, and `subcategory`.
-- Product detail pages pair the Server Component `src/app/products/[id]/page.jsx` with `ProductDetailsClient.jsx` for color/size selection, quantity stepping (`1..10`), size chart modal, and wishlist toggle.
-- Remote `http(s)` product images bypass `/_next/image` optimization via `unoptimized` to prevent external host 500/504 errors; broken images fall back to `/placeholder-product.svg`.
+### Architecture Decision Records
 
-**Cash on Delivery (COD) Order Flow**
-1. User submits shipping details on `/checkout` with `paymentMethod: "cod"`.
-2. Client calls `createOrder()` in `src/actions/server/order.js`.
-3. Server validates the session and required fields, reads the user's cart from MongoDB, computes `subtotal`, `shippingCost`, `discount`, and `totalPrice`, inserts the order with `status: "confirmed"` and `paymentStatus: "unpaid"`, and clears the cart.
-4. `sendOrderCreatedEmails()` sends the customer invoice memo (with generated A4 PDF receipt attached) and admin notification via Nodemailer. Email failures are logged without failing order placement.
+| ID | Decision | Rationale |
+| --- | --- | --- |
+| ADR-001 | Modular monolith with `< 200` lines per `.js`/`.jsx` file | Keeps components easy to review, locate, and change without introducing network boundaries between domains. |
+| ADR-002 | Authoritative server-side pricing and re-pricing | Cart, COD, and Stripe routes recompute unit prices, shipping, and 5% discounts from MongoDB so client payloads cannot tamper with totals. |
+| ADR-003 | MongoDB `ServerApiVersion.v1` with `strict: true` | Avoids deprecated commands such as `collection.distinct()`; filter options are derived using projected `find()` queries. |
+| ADR-004 | Verified-email Google OAuth account linking | Lets users with an existing email/password account sign in with Google when `profile.email_verified === true`, preserving `_id`, role, password, cart, and order history. |
+| ADR-005 | Two-phase `pending_orders` collection for Stripe | Avoids Stripe's 500-character metadata limit by storing only the 24-character `pendingOrderId` on the session; rolls back on session error and clears `cart` after verification. |
+| ADR-006 | Zero-dependency Node.js PDF receipt generator | Emits valid multi-page A4 `%PDF-1.4` buffers with exact `xref` byte offsets in `receiptPdf.js` + `pdfPrimitives.js` without Chromium or heavy PDF binaries. |
+| ADR-007 | Selective `unoptimized` for external `http(s)` images | Prevents `/_next/image` proxy 500/504 errors from slow third-party image hosts while keeping local assets optimized. |
+| ADR-008 | Lightweight browser event (`orvella:cart-updated`) | Synchronizes Navbar bag counts across `CartButton`, `CartItem`, `CheckOut`, and `payment-success` without Redux or extra network polling. |
 
-**Stripe Hosted Checkout Flow**
-1. User selects Stripe on `/checkout` and posts cart items plus shipping details to `POST /api/create-checkout-session`.
-2. `resolveStripeOrder()` re-prices every item from MongoDB, calculates shipping (`100 BDT` under `5,000 BDT`) and 5% discount (`>= 10,000 BDT`), and defaults currency to `BDT` (overridable via `STRIPE_CURRENCY`, enforcing Stripe's `100 BDT` minimum).
-3. If a discount applies, a one-time Stripe coupon is created dynamically. The complete payload is stored in `pending_orders` so Stripe metadata holds only the 24-character `pendingOrderId`.
-4. Redirect URLs derive from the request origin with `NEXTAUTH_URL` fallback. On failure, the temporary `pending_orders` entry is rolled back.
-5. On `/payment-success`, the client calls `POST /api/verify-payment?session_id=...`. The server confirms `payment_status === "paid"`, guards against duplicate writes by checking `transactionId` (returning the saved `receipt` payload on page refresh), writes `payments` and `orders`, removes `pending_orders`, clears the user's `cart`, and sends confirmation memos with the PDF receipt attached.
+### Data Model
 
-**Admin Analytics and Operations**
-- `/dashboard` aggregates live orders and products via pure `aggregateDashboardData()` in `src/lib/analyticsHelpers.js`.
-- `RevenueChart` provides interactive `14D`, `4M`, `6M`, and `1Y` ranges (defaulting to `1Y`), paired with Order Status breakdown, Payment Methods, Recent Orders, Top Sellers, Category Mix, and Low Stock Watchlist.
-- `/orders` provides pipeline summary metrics, status filter tabs, search, copyable order IDs, a 4-step fulfillment progress bar, inline `OrvellaSelect` status updates (sending customer update emails), and a full details modal.
-- `/add-product` provides Grid/Table catalog views, stock filtering, a live-preview two-column Product Studio modal for creating/editing products, and real admin-guarded CRUD Server Actions with `revalidatePath()`.
+```mermaid
+erDiagram
+  USERS ||--o{ CART : owns
+  USERS ||--o{ ORDERS : places
+  PRODUCTS ||--o{ CART : referenced_by
+  ORDERS o|--o| PAYMENTS : settled_by
+  PENDING_ORDERS o|--o| ORDERS : promoted_to
 
-**Pricing Rules**
-- Shipping is `100 BDT` for subtotals below `5,000 BDT` and free at `5,000 BDT` or above.
-- Checkout applies an automatic 5% discount when subtotal is `10,000 BDT` or above.
+  USERS {
+    ObjectId _id
+    string email
+    string password
+    string provider
+    array providers
+    string role
+    string name
+    string image
+  }
+
+  PRODUCTS {
+    ObjectId _id
+    string title
+    string category
+    string subcategory
+    string brand
+    number price
+    number discount
+    number finalPrice
+    number stock
+    number sold
+    array sizes
+    array colors
+  }
+
+  CART {
+    ObjectId _id
+    ObjectId productId
+    string email
+    number quantity
+    number price
+    string selectedColor
+    string selectedSize
+  }
+
+  ORDERS {
+    ObjectId _id
+    string userEmail
+    array items
+    number subtotal
+    number shippingCost
+    number discount
+    number totalPrice
+    string currency
+    string paymentMethod
+    string paymentStatus
+    string status
+    string transactionId
+  }
+
+  PAYMENTS {
+    ObjectId _id
+    string customerEmail
+    number amount
+    string currency
+    string transactionId
+    string sessionId
+    string paymentStatus
+    date paidAt
+  }
+
+  PENDING_ORDERS {
+    ObjectId _id
+    string userEmail
+    object shippingDetails
+    array items
+    number subtotal
+    number shippingCost
+    number discount
+    number totalPrice
+    date createdAt
+  }
+```
+
+### Core Runtime Flows
+
+#### Stripe Hosted Checkout and Receipt Pipeline
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Customer
+  participant Checkout as CheckOut UI
+  participant CreateAPI as POST /api/create-checkout-session
+  participant DB as MongoDB Atlas
+  participant Stripe as Stripe Checkout API
+  participant SuccessUI as /payment-success
+  participant VerifyAPI as POST /api/verify-payment
+  participant Mail as Gmail SMTP
+
+  Customer->>Checkout: Submit shipping form (Stripe)
+  Checkout->>CreateAPI: Post items & shipping details
+  CreateAPI->>DB: Load authoritative product prices
+  CreateAPI->>CreateAPI: Compute subtotal, shipping, 5% discount
+  opt Discount applies (>= 10,000 BDT)
+    CreateAPI->>Stripe: Create one-time coupon
+  end
+  CreateAPI->>DB: Insert temporary pending_orders record
+  CreateAPI->>Stripe: Create Checkout Session (metadata: pendingOrderId)
+  Stripe-->>CreateAPI: Return session.url
+  CreateAPI-->>Checkout: JSON { url, sessionId }
+  Checkout->>Stripe: Redirect customer to hosted payment page
+
+  Stripe-->>SuccessUI: Redirect with ?session_id=...
+  SuccessUI->>VerifyAPI: Verify session_id
+  VerifyAPI->>Stripe: Retrieve Checkout Session
+  VerifyAPI->>DB: Check payments for existing transactionId
+  alt Already processed (page refresh)
+    VerifyAPI-->>SuccessUI: Return existing receipt payload
+  else First verified completion
+    VerifyAPI->>DB: Read pending_orders, insert payments & orders
+    VerifyAPI->>DB: Delete pending_orders & clear user cart
+    VerifyAPI->>VerifyAPI: Generate A4 PDF receipt buffer
+    VerifyAPI->>Mail: Send customer invoice + PDF and admin memo
+    VerifyAPI-->>SuccessUI: Return full receipt payload
+  end
+  SuccessUI->>Customer: Render printable boutique receipt
+```
+
+#### Authentication and Account Linking Flow
+
+```mermaid
+flowchart LR
+  Start["User Sign-In Attempt"] --> Provider{"Provider"}
+  Provider -->|Credentials| Bcrypt["Verify email + bcrypt hash (auth.js)"]
+  Provider -->|Google OAuth| Lookup["Find user by lowercase email"]
+  Lookup --> Exists{"Account exists?"}
+  Exists -->|No| CreateUser["Insert new user (role: user)"]
+  Exists -->|Yes| Match{"Same provider?"}
+  Match -->|Yes| IssueJWT["Issue NextAuth JWT (role, email)"]
+  Match -->|No| Verified{"profile.email_verified === true?"}
+  Verified -->|Yes| Link["$addToSet providers (keep _id, role, data)"]
+  Verified -->|No| Mismatch["Redirect /provider-mismatch"]
+  Bcrypt --> IssueJWT
+  CreateUser --> IssueJWT
+  Link --> IssueJWT
+```
+
+#### Additional Operational Flows
+
+- **Cash on Delivery (COD):** `/checkout` calls `createOrder()` which validates required fields, reads the user's MongoDB cart, computes totals server-side, writes `orders` (`status: "confirmed"`, `paymentStatus: "unpaid"`), clears `cart`, and triggers `sendOrderCreatedEmails()` with the generated PDF receipt attached. Email errors are logged without failing order creation.
+- **Catalog Filtering and Live Search:** `/products` hydrates distinct filter facets via `getFilterOptions()` (projected `find()`) and queries `getFilteredProducts()` with category, size, color, price range, sale flag, debounced search, sort order, and pagination. `Navbar` debounces quick search (250 ms) against `searchProducts()` using escaped regex matching.
+- **Admin Analytics and Fulfillment:** `/dashboard` executes pure `aggregateDashboardData()` server-side over live orders and products to feed KPI cards and `RevenueChart` (`14D`, `4M`, `6M`, `1Y` defaulting to `1Y`). `/orders` updates statuses through an allowlisted Server Action that dispatches status-change email memos. `/add-product` performs admin-guarded CRUD with `revalidatePath()`.
+
+### Security and Trust Boundaries
+
+| Boundary | Enforcement Mechanism | Location |
+| --- | --- | --- |
+| Private route navigation | JWT token verification redirecting guests to `/login?callbackUrl=...` | `src/proxy.js` |
+| Admin pages | Server-side `getServerSession(authOptions)` checking `role === "admin"` | `src/app/dashboard/page.jsx`, `orders/page.jsx`, `add-product/page.jsx` |
+| Admin mutations | Session role gate before every product write and order status update | `src/actions/server/Product.js`, `src/actions/server/order.js` |
+| ObjectId & input safety | 24-hex validation, status allowlist, payload sanitization, regex escaping | `src/lib/productHelpers.js`, `src/lib/orderServerHelpers.js`, `cart.js` |
+| Cross-site scripting in email | HTML entity escaping before interpolating user data into email templates | `src/lib/invoiceShared.js` |
+| Password & secret storage | `bcryptjs` (14 rounds), `.env` gitignored, lazy Stripe initialization | `src/actions/server/auth.js`, `.gitignore`, API routes |
+| Payment integrity | Server re-pricing, `payment_status === "paid"` check, `transactionId` idempotency | `src/lib/stripeHelpers.js`, `src/app/api/verify-payment/route.js` |
+
+### Business and Pricing Rules
+
+| Rule | Implementation |
+| --- | --- |
+| Standard Shipping | `100 BDT` for order subtotals below `5,000 BDT` |
+| Free Shipping Threshold | `0 BDT` when subtotal is `5,000 BDT` or higher |
+| Automatic Bulk Discount | `5%` off subtotal (`Math.floor(subtotal * 0.05)`) at `10,000 BDT` or higher |
+| Cart Quantity Cap | `1` to `10` units per product/variant combination |
+| Stripe Currency & Minimum | Defaults to `BDT` (`STRIPE_CURRENCY` override); enforces `100 BDT` minimum charge |
 
 ## Project File Architecture
 
@@ -316,31 +496,50 @@ orvella/
 └── STRIPE_SETUP.md
 ```
 
+## API Endpoints and Server Actions
+
+### API Route Handlers
+
+| Method | Path | Auth | Responsibility |
+| --- | --- | --- | --- |
+| `GET` / `POST` | `/api/auth/[...nextauth]` | Public | NextAuth sign-in, callback, session, and CSRF handlers |
+| `POST` | `/api/create-checkout-session` | Optional session | Re-prices items from MongoDB, applies shipping/coupon rules, inserts `pending_orders`, returns Stripe `{ url, sessionId }` |
+| `POST` | `/api/verify-payment?session_id=...` | Stripe session proof | Verifies `paid` status, deduplicates on `transactionId`, writes `payments` & `orders`, clears `cart`, sends emails + PDF receipt, returns `receipt` |
+
+### Server Actions
+
+| Module | Exported Actions |
+| --- | --- |
+| `src/actions/server/auth.js` | `postUser(payload)`, `loginUser(payload)` |
+| `src/actions/server/Product.js` | `getProducts(page, limit)`, `getSingleProduct(id)`, `getBestSellers(limit)`, `getNewArrivals(limit)`, `searchProducts(query, limit)`, `getFilterOptions()`, `getFilteredProducts(params)`, `createProduct(payload)`, `updateProduct(id, payload)`, `deleteProduct(id)` |
+| `src/actions/server/cart.js` | `handleCart(productId, quantity, variant)`, `getCart()`, `increaseItemDb(id, quantity)`, `decreaseItemDb(id, quantity)`, `deleteItemsFromCart(id)`, `clearCart()` |
+| `src/actions/server/order.js` | `createOrder(payload)`, `updateOrderStatus(orderId, newStatus)`, `getOrders()`, `cancelOrder(orderId)`, `deleteOrder(orderId)` |
+
 ## Features
 
 **Storefront and Customer Features**
 - Editorial homepage with crossfade hero slider (single-line mobile CTAs), category banners (`Men Wear`, `Ladies Wear`, `Kids Wear`), Best Sellers, New Arrivals, About section, and split Contact section
 - Full catalog filtering (`/products`) by category, size, color, price range, sale status, search, and sort order, plus dedicated category pages (`/men`, `/ladies`, `/kids`)
-- Product detail page with image preview, ratings, specifications (`material`, `fit`, `gender`, `brand`), care instructions, Q&A, tags, stock indicator, size chart modal, wishlist toggle, and variant-aware Add to Cart
+- Product detail page with ratings, specifications (`material`, `fit`, `gender`, `brand`), care instructions, Q&A, tags, stock indicator, size chart modal, wishlist toggle, and variant-aware Add to Cart
 - Persistent client wishlist (`/wishlist`) and light/dark theme toggle stored in `localStorage`
 - Persistent shopping cart with color/size variant pills, quantity stepping (1 to 10), item removal, and live navbar badge sync
-- Checkout supporting Cash on Delivery and Stripe Checkout in BDT with automatic free shipping (`>= 5,000 BDT`) and 5% bulk discount (`>= 10,000 BDT`)
+- Dual checkout (COD and Stripe BDT) with automatic free shipping (`>= 5,000 BDT`) and 5% bulk discount (`>= 10,000 BDT`)
 - Printable boutique receipt page (`/payment-success`) and automated PDF receipt email attachment
 - Order history (`/my-orders`) with 15-second polling, status-change toasts, detail modal, cancellation (before dispatch), and deletion of eligible orders
 - Authentication with email/password, Google OAuth, and verified-email account linking
-- Informational pages: `/about`, `/contact`, `/faq`, `/why-choose-us`, `/forgot-password`
+- Informational routes: `/about`, `/contact`, `/faq`, `/why-choose-us`, `/forgot-password`
 
 **Admin Features**
 - Protected sidebar shell (`AdminShell`) shared across `/dashboard`, `/orders`, and `/add-product`
 - Live analytics dashboard (`/dashboard`) with KPI cards, interactive revenue bar chart (`14D`, `4M`, `6M`, `1Y` defaulting to `1Y`), order status distribution, payment mix, recent orders, top sellers, category breakdown, and low-stock watchlist
-- Order management console (`/orders`) with pipeline counts, status filtering, search, copyable order IDs, fulfillment progress bar, detail modal, and email-triggering status updates (`confirmed`, `processing`, `shipped`, `delivered`, `cancelled`)
+- Order management console (`/orders`) with pipeline counts, status filtering, search, copyable order IDs, fulfillment progress bar, detail modal, and email-triggering status updates
 - Product catalog studio (`/add-product`) with Grid/Table toggle, stock filters, live product-card preview modal, size/color presets, and MongoDB-backed create/update/delete actions
 
 ## Tech Stack
 
 | Package | Version | Role |
 | --- | --- | --- |
-| `next` | `16.1.2` | App Router framework, SSR, Server Actions, API routes |
+| `next` | `16.1.2` | App Router framework, SSR, Server Actions, Route Handlers |
 | `react` / `react-dom` | `19.2.3` | UI rendering |
 | `mongodb` | `7.0.0` | Native MongoDB driver (`ServerApiVersion.v1`, `strict: true`) |
 | `next-auth` | `4.24.13` | Credentials and Google OAuth with JWT sessions |
@@ -353,59 +552,6 @@ orvella/
 | `swiper` | `12.0.3` | Hero carousel with fade effect |
 | `sweetalert2` | `11.26.17` | Themed confirmation dialogs and toast notifications |
 | `react-icons` / `@heroicons/react` | `5.5.0` / `2.2.0` | UI icon sets |
-
-## Database Collections
-
-All collections reside in the database specified by `MONGODB_DB`.
-
-| Collection | Key Fields | Notes |
-| --- | --- | --- |
-| `users` | `provider`, `providers`, `name`, `email`, `password`, `image`, `role` | `email` stored lowercase; `providers` tracks linked sign-in methods; `role` is `"user"` or `"admin"` |
-| `products` | `title`, `price`, `discount`, `finalPrice`, `category`, `subcategory`, `brand`, `description`, `material`, `fit`, `gender`, `sizes`, `colors`, `washCare`, `tags`, `qna`, `image`, `stock`, `ratings`, `reviews`, `sold`, `featured` | `category` uses `"Men Wear"`, `"Ladies Wear"`, `"Kids Wear"` |
-| `cart` | `productId`, `email`, `title`, `quantity`, `image`, `price`, `username`, `selectedColor`, `selectedSize` | `price` stores discounted unit price; unique per user/product/variant |
-| `orders` | `userId`, `userEmail`, `userName`, `firstName`, `lastName`, `phone`, `address`, `city`, `postalCode`, `specialInstructions`, `items`, `subtotal`, `shippingCost`, `discount`, `totalPrice`, `currency`, `paymentMethod`, `paymentStatus`, `transactionId`, `status`, `createdAt`, `updatedAt`, `cancelledAt` | `paymentMethod` is `"cod"` or `"stripe"` |
-| `payments` | `customerName`, `customerEmail`, `amount`, `currency`, `transactionId`, `paymentStatus`, `sessionId`, `paidAt` | Written after Stripe Checkout verification |
-| `pending_orders` | `userEmail`, `customerName`, `customerEmail`, `shippingDetails`, `items`, `subtotal`, `shippingCost`, `discount`, `totalPrice`, `currency`, `createdAt` | Temporary payload referenced by Stripe metadata; deleted after verification or rollback |
-
-## Server Actions and API Routes
-
-### API Route Handlers
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` / `POST` | `/api/auth/[...nextauth]` | NextAuth authentication and session endpoints |
-| `POST` | `/api/create-checkout-session` | Re-prices cart from MongoDB, applies shipping/coupon rules, inserts `pending_orders`, and creates a Stripe Checkout Session |
-| `POST` | `/api/verify-payment?session_id=...` | Verifies Stripe payment status, deduplicates by `transactionId`, writes `payments` and `orders`, clears `cart`, sends email memos with attached PDF receipt, and returns the structured `receipt` payload |
-
-### Server Actions
-
-**`src/actions/server/auth.js`**
-- `postUser(payload)` — hashes password, inserts user, sends welcome email
-- `loginUser(payload)` — verifies email and password against bcrypt hash (guards missing password on OAuth-only accounts)
-
-**`src/actions/server/Product.js`**
-- `getProducts(page = 1, limit = 9)` — paginated catalog query returning `{ products, total, page, totalPages }`
-- `getSingleProduct(id)` — fetches a single product by validated 24-hex ObjectId
-- `getBestSellers(limit = 8)` — sorts by `sold` descending
-- `getNewArrivals(limit = 4)` — sorts by `_id` descending
-- `searchProducts(query, limit = 6)` — escaped case-insensitive regex match across `title`, `category`, `brand`, `subcategory`
-- `getFilterOptions()` — extracts sorted `sizes`, `colors`, and `categories` using projected `find()`
-- `getFilteredProducts(params)` — filtered, sorted, paginated query for `/products`
-- `createProduct(payload)` / `updateProduct(id, payload)` / `deleteProduct(id)` — admin-guarded CRUD mutations with payload sanitization and `revalidatePath()`
-
-**`src/actions/server/cart.js`**
-- `handleCart(productId, quantity = 1, variant = {})` — adds item or increments matching variant quantity (capped at 10)
-- `getCart()` — returns cached, serialized cart items for the current authenticated user
-- `increaseItemDb(id, quantity)` / `decreaseItemDb(id, quantity)` — updates cart quantity with ownership and bounds checks
-- `deleteItemsFromCart(id)` — removes a single item owned by the current user
-- `clearCart()` — deletes all cart items for the current user
-
-**`src/actions/server/order.js`**
-- `createOrder(payload)` — creates a COD order from the user's cart with server-calculated totals, clears cart, and emails memos + PDF receipt
-- `updateOrderStatus(orderId, newStatus)` — admin-guarded status update with allowlist check and customer status email
-- `getOrders()` — fetches serialized orders for the signed-in user sorted newest first
-- `cancelOrder(orderId)` — cancels a user's `pending` or `confirmed` order with email notice
-- `deleteOrder(orderId)` — deletes a user's order if not `shipped` or `delivered`
 
 ## Getting Started
 
@@ -472,7 +618,7 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key
 
 Notes:
 - Generate `NEXTAUTH_SECRET` with `openssl rand -base64 32`.
-- Configure `http://localhost:3000/api/auth/callback/google` and your production domain callback URL in Google Cloud Console.
+- Configure `http://localhost:3000/api/auth/callback/google` and your production callback URL in Google Cloud Console.
 - When running locally while `.env` points `NEXTAUTH_URL` to production, override `NEXTAUTH_URL=http://localhost:3000` inside `.env.local` so OAuth cookies match localhost.
 - `EMAIL_PASS` must be a Gmail App Password (requires 2-Step Verification).
 - Never commit `.env` files to version control; `.env` and `.env*` are ignored via `.gitignore`.
@@ -486,32 +632,31 @@ Orvella is deployed on Vercel:
 2. Add all environment variables above, setting `NEXTAUTH_URL` to the production domain.
 3. Add the production Google OAuth redirect URI (`https://<your-domain>/api/auth/callback/google`).
 4. Ensure MongoDB Atlas network access permits connections from your deployment environment.
-5. Deploy and verify sign-in, catalog queries, COD orders, Stripe checkout, and email PDF receipts.
+5. Deploy and verify sign-in, catalog queries, COD orders, Stripe checkout, and PDF receipt delivery.
 
 ## Known Limitations and Roadmap
 
-Current items worth addressing before scaling to full production volume:
-- Stripe checkout fulfills orders inside `/api/verify-payment` after browser redirect; adding a signed Stripe webhook handler will ensure fulfillment even if a customer closes the tab before returning.
-- The wishlist (`WishlistProvider`) is persisted in browser `localStorage` rather than synced across devices in MongoDB.
-- The footer newsletter form, contact form, and `/forgot-password` form currently handle submissions client-side without backend database/email endpoints.
-- Product image hosting uses external URLs (`i.ibb.co.com`); moving assets to a dedicated CDN (such as Cloudinary or S3) would improve reliability and caching.
+Current gaps before scaling to high-volume production traffic:
+- Stripe orders finalize on `/api/verify-payment` after browser redirect; adding a signed `checkout.session.completed` webhook will guarantee fulfillment if a customer closes the tab early.
+- Wishlist persistence (`WishlistProvider`) is stored in browser `localStorage` instead of syncing to MongoDB across devices.
+- Newsletter, contact, and `/forgot-password` forms currently submit client-side without persistent backend endpoints or reset tokens.
+- Remote product images reside on `i.ibb.co.com`; migrating to a dedicated image CDN (Cloudinary or S3) would improve uptime and caching.
 
 Planned improvements:
 - Signed Stripe webhook handler (`checkout.session.completed`)
 - MongoDB-backed wishlist sync and customer address book
-- Password reset token flow and persistent contact/newsletter endpoints
+- Password reset token flow and persistent contact/newsletter APIs
 - Automated unit and integration tests for pricing rules, cart operations, and authorization guards
 
 ## Contributing
 
-1. Fork the repository and create a feature branch.
-2. Keep modules focused and under 200 lines per source file, matching the repository convention.
-3. Run `npm run lint` before submitting.
-4. Open a pull request describing what changed and how it was verified.
+This repository is proprietary and not open for public contributions. Pull requests or forks require prior written permission from the author.
 
 ## License
 
-This project is open-source for viewing, learning, and community contributions with attribution to the original author. Commercial use requires permission from the author.
+Copyright (c) 2026 Siratim Mustakim Chowdhury. All Rights Reserved.
+
+This project, including its source code, UI/UX design, visual identity, layout, logo, graphics, and documentation, is the exclusive intellectual property of the author. No part of this repository or design may be copied, reproduced, modified, distributed, republished, sublicensed, or used—in whole or in part, for personal, educational, or commercial purposes—without prior written permission from the author.
 
 ## Contact
 
