@@ -40,9 +40,9 @@ export const SocialButtons = () => {
       </div>
       <button
         onClick={handleSignIn}
-        className="w-full mt-4 flex items-center justify-center gap-3 bg-white border-2 border-gray-300 hover:border-red-600 text-gray-700 font-semibold py-3 rounded-lg transition-all duration-300 hover:shadow-md group"
+        className="w-full mt-4 flex items-center justify-center gap-3 bg-white border border-gray-200 hover:border-[#EF7426]/60 hover:bg-orange-50/40 text-gray-800 font-semibold py-3 rounded-xl transition-all duration-200 hover:shadow-sm group cursor-pointer"
       >
-        <FaGoogle className="text-xl text-red-600 group-hover:scale-110 transition-transform" />
+        <FaGoogle className="text-lg text-[#EA580C] group-hover:scale-110 transition-transform" />
         Continue with Google
       </button>
     </div>

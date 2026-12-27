@@ -58,7 +58,7 @@ const MyOrdersPage = async () => {
           <div className="flex items-center gap-4 mb-4">
             <Link 
               href="/" 
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+              className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-600 hover:text-[#EA580C] transition-colors"
             >
               <HiOutlineArrowLeft className="w-5 h-5" />
               <span>Back to Home</span>
@@ -66,10 +66,10 @@ const MyOrdersPage = async () => {
           </div>
           
           <div className="flex items-center gap-3">
-            <HiOutlineShoppingBag className="w-8 h-8 text-primary" />
+            <HiOutlineShoppingBag className="w-7 h-7 text-[#EA580C]" />
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">My Orders</h1>
-              <p className="text-gray-600 mt-1">Track and manage your order history</p>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">My Orders</h1>
+              <p className="text-sm text-gray-500 mt-0.5">Track and manage your order history</p>
             </div>
           </div>
         </div>

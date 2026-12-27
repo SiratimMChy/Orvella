@@ -1,14 +1,17 @@
 import ProductSkeleton from "@/components/skeleton/ProductSkeleton";
 import React from "react";
 
-const loading = () => {
+const Loading = () => {
   return (
-    <div className="grid md:grid-cols-3 gap-5">
-      {[...Array(36)].map((_, index) => (
-        <ProductSkeleton key={index}></ProductSkeleton>
-      ))}
+    <div className="max-w-7xl mx-auto px-4 md:px-0 py-8 lg:py-10">
+      <div className="h-9 w-56 bg-gray-200 rounded-lg animate-pulse mb-6" />
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+        {[...Array(12)].map((_, index) => (
+          <ProductSkeleton key={index} />
+        ))}
+      </div>
     </div>
   );
 };
 
-export default loading;  
+export default Loading;

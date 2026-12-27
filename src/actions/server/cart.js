@@ -8,16 +8,17 @@ import { cache } from "react";
 const { dbConnect, collections } = require("@/lib/dbConnect");
 const cartCollection = dbConnect(collections.CART);
 
-export const handleCart = async (productId) => {
+export const handleCart = async (productId, quantity = 1) => {
   const { user } = (await getServerSession(authOptions)) || {};
   if (!user) return { success: false };
 
+  const safeQty = Math.max(1, Math.min(10, Number(quantity) || 1));
   const query = { email: user?.email, productId: new ObjectId(productId) };
   const isAdded = await cartCollection.findOne(query);
 
   if (isAdded) {
     const result = await cartCollection.updateOne(query, {
-      $inc: { quantity: 1 },
+      $inc: { quantity: safeQty },
     });
     return { success: Boolean(result.modifiedCount) };
   } else {
@@ -25,13 +26,18 @@ export const handleCart = async (productId) => {
       _id: new ObjectId(productId),
     });
 
+    if (!product) return { success: false };
+
+    const discount = Number(product.discount) || 0;
+    const price = Number(product.price) || 0;
+
     const newData = {
       productId: product?._id,
       email: user?.email,
       title: product.title,
-      quantity: 1,
+      quantity: safeQty,
       image: product.image,
-      price: product.price - (product.price * product.discount) / 100,
+      price: price - (price * discount) / 100,
       username: user?.name,
     };
 

@@ -1,97 +1,110 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+
+import React, { useEffect, useState } from "react";
+import { FiSearch } from "react-icons/fi";
 import ProductCard from "@/components/Cards/ProductCard";
+import ProductSkeleton from "@/components/skeleton/ProductSkeleton";
 import { getProducts } from "@/actions/server/Product";
 
 const LadiesPage = () => {
   const [products, setProducts] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = 'Ladies Wear - Orvella';
+    document.title = "Ladies Wear - Orvella";
   }, []);
 
   useEffect(() => {
     let isMounted = true;
-    
+
     const fetchProducts = async () => {
       if (!isMounted) return;
-      
       setLoading(true);
       try {
-        const data = await getProducts();
-        const ladiesProducts = data.filter(product => product.category === 'Ladies Wear');
-        if (isMounted) {
-          setProducts(ladiesProducts || []);
-        }
+        const data = await getProducts(1, 100);
+        const list = Array.isArray(data) ? data : data?.products || [];
+        const ladiesProducts = list.filter(
+          (product) => product.category === "Ladies Wear"
+        );
+        if (isMounted) setProducts(ladiesProducts);
       } catch (err) {
         console.log(err);
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
       }
     };
-    
+
     fetchProducts();
-    
     return () => {
       isMounted = false;
     };
   }, []);
 
-  const filteredProducts = products.filter(product =>
+  const filteredProducts = products.filter((product) =>
     product.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  if (loading) {
-    return (
-      <div className="grid md:grid-cols-3 gap-5 container mx-auto px-4 py-8">
-        {[...Array(9)].map((_, index) => (
-          <div key={index} className="animate-pulse">
-            <div className="bg-gray-200 h-72 rounded-2xl mb-4"></div>
-            <div className="bg-gray-200 h-4 rounded mb-2"></div>
-            <div className="bg-gray-200 h-4 rounded w-3/4"></div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
   return (
-    <div className='m-4 pb-25 p-2 lg:px-20'>
-      <h1 className="text-center text-3xl font-bold mb-8">
-        Ladies Wear Collection
-      </h1>
-
-      <div className='flex justify-center gap-4 mt-2 mb-8'>
-        <input
-          type="text"
-          placeholder="Search ladies&apos; products..."
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="input input-bordered flex-1 max-w-md px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center mt-4 mb-8">
-        {filteredProducts.map(product => (
-          <div
-            key={product._id}
-            className="w-full max-w-lg flex flex-col h-full"
-          >
-            <ProductCard product={product} />
+    <section className="w-full px-4 md:px-0 py-8 lg:py-10 min-h-[70svh]">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <div className="flex items-center gap-2.5 mb-2">
+              <span className="h-[2px] w-6 bg-gradient-to-r from-[#F97316] to-[#EA580C]" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#EA580C]">
+                Category
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-[-0.02em]">
+              Ladies Wear{" "}
+              <span className="bg-gradient-to-r from-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
+                Collection
+              </span>
+            </h1>
           </div>
-        ))}
-      </div>
-
-      {filteredProducts.length === 0 && !loading && (
-        <div className="text-center py-12">
-          <h3 className="text-xl font-semibold text-gray-600 mb-2">No ladies&apos; products found</h3>
-          <p className="text-gray-500">Try adjusting your search criteria</p>
+          {!loading && (
+            <p className="text-xs sm:text-sm font-semibold text-gray-500">
+              {filteredProducts.length} items
+            </p>
+          )}
         </div>
-      )}
-    </div>
+
+        <div className="relative max-w-md mb-6">
+          <FiSearch className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchTerm}
+            placeholder="Search ladies' products..."
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full h-10 pl-10 pr-4 text-sm font-medium bg-white border border-gray-200 rounded-xl focus:border-[#EF7426] focus:ring-3 focus:ring-orange-500/15 outline-none transition-all placeholder:text-gray-400"
+          />
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            {[...Array(8)].map((_, index) => (
+              <ProductSkeleton key={index} />
+            ))}
+          </div>
+        ) : filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 bg-white rounded-2xl border border-gray-200/80">
+            <h3 className="text-lg font-bold text-gray-900 mb-1">
+              No ladies&apos; products found
+            </h3>
+            <p className="text-sm text-gray-500">
+              Try adjusting your search criteria.
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 };
 

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { ObjectId } from 'mongodb';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/authOptions';
 import { dbConnect, collections } from '@/lib/dbConnect';
@@ -50,9 +51,26 @@ export async function POST(request) {
       });
     }
 
-    // Parse order items and shipping details from metadata
-    const orderItems = JSON.parse(session.metadata.orderItems);
-    const shippingDetails = JSON.parse(session.metadata.shippingDetails || '{}');
+    // Load order payload from pending_orders (with legacy metadata fallback)
+    let orderItems = [];
+    let shippingDetails = {};
+    const pendingOrdersCollection = dbConnect('pending_orders');
+    const pendingOrderId = session.metadata?.pendingOrderId;
+
+    if (pendingOrderId && ObjectId.isValid(pendingOrderId)) {
+      const pendingOrder = await pendingOrdersCollection.findOne({
+        _id: new ObjectId(pendingOrderId),
+      });
+      if (pendingOrder) {
+        orderItems = pendingOrder.items || [];
+        shippingDetails = pendingOrder.shippingDetails || {};
+      }
+    }
+
+    if (orderItems.length === 0 && session.metadata?.orderItems) {
+      orderItems = JSON.parse(session.metadata.orderItems);
+      shippingDetails = JSON.parse(session.metadata.shippingDetails || '{}');
+    }
 
     // Create payment record
     const paymentInfo = {
@@ -91,6 +109,12 @@ export async function POST(request) {
     };
 
     const orderResult = await ordersCollection.insertOne(orderInfo);
+
+    if (pendingOrderId && ObjectId.isValid(pendingOrderId)) {
+      await pendingOrdersCollection.deleteOne({
+        _id: new ObjectId(pendingOrderId),
+      });
+    }
 
     // Send confirmation emails
     try {

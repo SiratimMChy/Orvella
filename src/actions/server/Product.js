@@ -62,3 +62,40 @@ export const getNewArrivals = async (limit = 4) => {
     _id: product._id.toString()
   }));
 };
+
+export const searchProducts = async (query, limit = 6) => {
+  const trimmed = typeof query === "string" ? query.trim() : "";
+  if (!trimmed) return [];
+
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(escaped, "i");
+
+  const products = await dbConnect(collections.PRODUCTS)
+    .find({
+      $or: [
+        { title: regex },
+        { category: regex },
+        { brand: regex },
+        { subcategory: regex },
+      ],
+    })
+    .limit(limit)
+    .toArray();
+
+  return products.map((product) => {
+    const price = Number(product.price) || 0;
+    const discount = Number(product.discount) || 0;
+    const finalPrice =
+      Number(product.finalPrice) || Math.round(price - (price * discount) / 100);
+
+    return {
+      _id: product._id.toString(),
+      title: product.title || "",
+      image: product.image || "/placeholder-product.svg",
+      category: product.category || "",
+      price,
+      discount,
+      finalPrice,
+    };
+  });
+};

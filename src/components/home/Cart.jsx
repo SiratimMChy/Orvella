@@ -83,7 +83,9 @@ const Cart = ({ cartItem = [] }) => {
               </div>
               <div className="flex justify-between text-xs sm:text-sm">
                 <span className="text-gray-600">Shipping</span>
-                <span className="font-medium text-green-600">Free</span>
+                <span className={`font-semibold ${totalPrice >= 5000 ? "text-emerald-600" : "text-gray-900"}`}>
+                  {totalPrice >= 5000 ? "Free" : "৳100"}
+                </span>
               </div>
               <div className="flex justify-between text-xs sm:text-sm">
                 <span className="text-gray-600">Tax</span>
@@ -92,7 +94,9 @@ const Cart = ({ cartItem = [] }) => {
               <div className="border-t border-gray-200 pt-2 sm:pt-3">
                 <div className="flex justify-between">
                   <span className="text-base sm:text-lg font-semibold text-gray-900">Total</span>
-                  <span className="text-base sm:text-lg font-bold text-gray-900">৳{totalPrice}</span>
+                  <span className="text-base sm:text-lg font-bold text-gray-900">
+                    ৳{totalPrice + (totalPrice >= 5000 || totalPrice === 0 ? 0 : 100)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -101,10 +105,10 @@ const Cart = ({ cartItem = [] }) => {
           {/* Checkout Button */}
           <Link
             href="/checkout"
-            className={`w-full flex items-center justify-center gap-2 py-2.5 sm:py-3 px-4 rounded-lg font-medium transition-colors text-sm sm:text-base ${
+            className={`w-full flex items-center justify-center gap-2 h-11 px-4 rounded-xl font-bold transition-all text-sm ${
               items.length > 0
-                ? 'bg-primary hover:bg-primary/90 text-white'
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                ? "bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white shadow-sm shadow-orange-500/20"
+                : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }`}
             onClick={(e) => items.length === 0 && e.preventDefault()}
           >
@@ -116,12 +120,12 @@ const Cart = ({ cartItem = [] }) => {
           <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-gray-200">
             <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-gray-600">
               <div className="flex items-center gap-2 sm:gap-3">
-                <HiOutlineShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-green-500 shrink-0" />
+                <HiOutlineShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#EA580C] shrink-0" />
                 <span>Secure checkout</span>
               </div>
               <div className="flex items-center gap-2 sm:gap-3">
-                <FiTruck className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 shrink-0" />
-                <span>Free shipping on orders over ৳5000</span>
+                <FiTruck className="w-4 h-4 sm:w-5 sm:h-5 text-[#EA580C] shrink-0" />
+                <span>Free shipping on orders over ৳5,000</span>
               </div>
             </div>
           </div>

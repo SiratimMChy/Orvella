@@ -11,7 +11,7 @@ import {
   HiOutlineMagnifyingGlass,
   HiOutlineAdjustmentsHorizontal
 } from 'react-icons/hi2';
-import { FiPackage, FiDollarSign, FiTag, FiImage } from 'react-icons/fi';
+import { FiPackage, FiDollarSign, FiTag, FiImage, FiX } from 'react-icons/fi';
 import Swal from 'sweetalert2';
 
 const AdminProducts = ({ products = [] }) => {
@@ -94,7 +94,7 @@ const AdminProducts = ({ products = [] }) => {
       text: `Are you sure you want to delete "${productTitle}"? This action cannot be undone.`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ef4444',
+      confirmButtonColor: '#EF7426',
       cancelButtonColor: '#6b7280',
       confirmButtonText: 'Yes, Delete',
       cancelButtonText: 'Cancel'
@@ -110,7 +110,7 @@ const AdminProducts = ({ products = [] }) => {
           title: 'Product Deleted!',
           text: 'The product has been successfully deleted.',
           icon: 'success',
-          confirmButtonColor: '#3b82f6'
+          confirmButtonColor: '#EF7426'
         }).then(() => {
           window.location.reload();
         });
@@ -119,7 +119,7 @@ const AdminProducts = ({ products = [] }) => {
           title: 'Error',
           text: 'Failed to delete the product.',
           icon: 'error',
-          confirmButtonColor: '#ef4444'
+          confirmButtonColor: '#EF7426'
         });
       } finally {
         setIsLoading(false);
@@ -141,7 +141,7 @@ const AdminProducts = ({ products = [] }) => {
         title: selectedProduct ? 'Product Updated!' : 'Product Added!',
         text: `The product has been successfully ${selectedProduct ? 'updated' : 'added'}.`,
         icon: 'success',
-        confirmButtonColor: '#3b82f6'
+        confirmButtonColor: '#EF7426'
       }).then(() => {
         closeAddProduct();
         window.location.reload();
@@ -151,7 +151,7 @@ const AdminProducts = ({ products = [] }) => {
         title: 'Error',
         text: `Failed to ${selectedProduct ? 'update' : 'add'} the product.`,
         icon: 'error',
-        confirmButtonColor: '#ef4444'
+        confirmButtonColor: '#EF7426'
       });
     } finally {
       setIsLoading(false);
@@ -192,7 +192,7 @@ const AdminProducts = ({ products = [] }) => {
         </div>
         <button
           onClick={handleAddProduct}
-          className="mt-4 sm:mt-0 inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+          className="mt-4 sm:mt-0 inline-flex items-center gap-2 bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-sm shadow-orange-500/20 transition-all cursor-pointer"
         >
           <HiOutlinePlus className="w-5 h-5" />
           Add Product
@@ -208,14 +208,14 @@ const AdminProducts = ({ products = [] }) => {
             placeholder="Search products..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
           />
         </div>
         <div>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
           >
             <option value="all">All Categories</option>
             {categories.map(category => (
@@ -296,12 +296,12 @@ const AdminProducts = ({ products = [] }) => {
                   </div>
                 )}
                 {product.featured && (
-                  <div className="absolute top-2 left-2 bg-blue-600 text-white px-2 py-1 rounded text-xs font-medium">
+                  <div className="absolute top-2 left-2 bg-[#0F1114] text-white px-2 py-0.5 rounded-full text-[10px] font-bold">
                     Featured
                   </div>
                 )}
                 {product.discount > 0 && (
-                  <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 rounded text-xs font-medium">
+                  <div className="absolute top-2 right-2 bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white px-2 py-0.5 rounded-full text-[10px] font-bold">
                     -{product.discount}%
                   </div>
                 )}
@@ -339,7 +339,7 @@ const AdminProducts = ({ products = [] }) => {
                   </button>
                   <button
                     onClick={() => handleEditProduct(product)}
-                    className="flex-1 flex items-center justify-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-2 rounded text-sm font-medium transition-colors"
+                    className="flex-1 flex items-center justify-center gap-1 bg-orange-50 hover:bg-orange-100 text-[#EA580C] px-3 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                   >
                     <HiOutlinePencilSquare className="w-4 h-4" />
                     Edit
@@ -370,7 +370,7 @@ const AdminProducts = ({ products = [] }) => {
                   onClick={closeAddProduct}
                   className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
                 >
-                  <HiOutlineTrash className="w-5 h-5" />
+                  <FiX className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -504,7 +504,7 @@ const AdminProducts = ({ products = [] }) => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white py-3 px-6 rounded-lg font-medium transition-colors"
+                  className="flex-1 bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] disabled:opacity-50 text-white py-2.5 px-6 rounded-xl font-bold text-sm transition-all cursor-pointer"
                 >
                   {isLoading ? 'Saving...' : (selectedProduct ? 'Update Product' : 'Add Product')}
                 </button>
@@ -532,7 +532,7 @@ const AdminProducts = ({ products = [] }) => {
                   onClick={closeProductModal}
                   className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
                 >
-                  <HiOutlineTrash className="w-5 h-5" />
+                  <FiX className="w-5 h-5" />
                 </button>
               </div>
             </div>

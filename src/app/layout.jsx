@@ -1,9 +1,7 @@
 import { Geist } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/layouts/Navbar";
-import Footer from "@/components/layouts/Footer";
+import SiteShell from "@/components/layouts/SiteShell";
 import NextAuthProvider from "@/components/providers/NextAuthProvider";
-import { Suspense } from "react";
 
 const poppins = Geist({
   subsets: ["latin"],
@@ -140,21 +138,7 @@ export default function RootLayout({ children }) {
       <body
         className={`${poppins.className} antialiased`}
       >
-          <header className="shadow-md">
-            <div className="py-2 md:w-11/12 mx-auto">
-              <Navbar />
-            </div>
-          </header>
-          <main className="py-2 md:w-11/12 mx-auto min-h-[calc(100svh-285px)]">
-            <Suspense fallback={<div>Loading...</div>}>
-              {children}
-            </Suspense>
-          </main>
-          <footer className="bg-amber-100">
-            <div className="py-2 md:w-11/12 mx-auto">
-              <Footer />
-            </div>
-          </footer>
+          <SiteShell>{children}</SiteShell>
         
       </body>
     </html>

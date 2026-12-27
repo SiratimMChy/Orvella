@@ -1,120 +1,179 @@
 "use client";
 
 import React from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination, Autoplay } from "swiper/modules";
+import Link from "next/link";
 import Image from "next/image";
-import dynamic from "next/dynamic";
-
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Pagination, Autoplay, EffectFade } from "swiper/modules";
+import { FiArrowRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+import "swiper/css/effect-fade";
 
-const Typewriter = dynamic(
-  () => import("react-simple-typewriter").then((mod) => mod.Typewriter),
-  { ssr: false }
-);
-
-const slides = [
+const SLIDES = [
   {
     img: "/assets/image1.jpg",
-    tagline: ["Orvella - Made for Your Everyday Look."],
+    eyebrow: "New Season 2026 • Up to 25% Off",
+    titleTop: "Made for Your",
+    titleAccent: "Everyday Look.",
+    subtitle: "Elevated essentials crafted for effortless comfort and daily confidence.",
+    ctaHref: "/products",
+    ctaLabel: "Shop Collection",
+    secondaryHref: "/men",
+    secondaryLabel: "Men Wear",
   },
   {
     img: "/assets/image2.jpg",
-    tagline: ["Orvella - Style You'll Love to Wear."],
+    eyebrow: "Ladies Edit • Fresh Silhouettes",
+    titleTop: "Style You'll",
+    titleAccent: "Love to Wear.",
+    subtitle: "Refined cuts, breathable fabrics, and modern tones for every occasion.",
+    ctaHref: "/ladies",
+    ctaLabel: "Explore Ladies",
+    secondaryHref: "/products",
+    secondaryLabel: "All Products",
   },
   {
     img: "/assets/image3.jpg",
-    tagline: ["Orvella - Made for Moments That Matter"],
+    eyebrow: "Kids Collection • Soft & Durable",
+    titleTop: "Made for Moments",
+    titleAccent: "That Matter.",
+    subtitle: "Play-ready pieces designed to stay soft, bright, and comfortable all day.",
+    ctaHref: "/kids",
+    ctaLabel: "Shop Kids",
+    secondaryHref: "/products",
+    secondaryLabel: "All Products",
   },
   {
     img: "/assets/image4.jpg",
-    tagline: ["Orvella - Curated Style, Effortless Living"],
+    eyebrow: "Curated Wardrobe • Limited Drop",
+    titleTop: "Curated Style,",
+    titleAccent: "Effortless Living.",
+    subtitle: "Thoughtfully selected seasonal pieces built to mix, match, and last.",
+    ctaHref: "/products",
+    ctaLabel: "Browse Drops",
+    secondaryHref: "/about",
+    secondaryLabel: "Our Story",
   },
   {
     img: "/assets/image5.jpg",
-    tagline: ["Orvella - Dress With Attitude"],
+    eyebrow: "Signature Selection • Best Sellers",
+    titleTop: "Dress With",
+    titleAccent: "Attitude.",
+    subtitle: "Discover customer-favorite staples with fast nationwide delivery.",
+    ctaHref: "/products",
+    ctaLabel: "Shop Now",
+    secondaryHref: "/contact",
+    secondaryLabel: "Contact Us",
   },
 ];
 
 const Hero = () => {
   return (
-    <div className="w-full px-2 lg:px-0 pt-4 pb-4">
-      <Swiper
-        navigation
-        pagination={{ clickable: true }}
-        autoplay={{ delay: 5000, disableOnInteraction: false }}
-        modules={[Navigation, Pagination, Autoplay]}
-        className="rounded-xl overflow-hidden shadow-2xl"
-      >
-        {slides.map((slide, index) => (
-          <SwiperSlide key={index}>
-            <div className="relative h-72 sm:h-64 md:h-96 lg:h-140">
-              <Image
-                src={slide.img}
-                alt={`Hero slide ${index + 1}`}
-                fill
-                priority={index === 0}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1200px"
-                className="brightness-90"
-              />
+    <div className="w-full px-4 md:px-0 pt-4 sm:pt-5 pb-2">
+      <div className="relative max-w-7xl mx-auto rounded-2xl lg:rounded-3xl overflow-hidden shadow-[0_24px_64px_-24px_rgba(0,0,0,0.3)] group/hero">
+        <Swiper
+          effect="fade"
+          fadeEffect={{ crossFade: true }}
+          loop
+          speed={700}
+          navigation={{
+            prevEl: ".orvella-hero-prev",
+            nextEl: ".orvella-hero-next",
+          }}
+          pagination={{
+            el: ".orvella-hero-pagination",
+            clickable: true,
+            renderBullet: (_, className) =>
+              `<span class="${className} !h-1.5 !rounded-full !transition-all !duration-300"></span>`,
+          }}
+          autoplay={{ delay: 5000, disableOnInteraction: false }}
+          modules={[Navigation, Pagination, Autoplay, EffectFade]}
+          className="w-full"
+        >
+          {SLIDES.map((slide, index) => (
+            <SwiperSlide key={slide.img}>
+              <div className="relative h-[320px] sm:h-[380px] md:h-[420px] lg:h-[460px] w-full bg-[#0F1114]">
+                <Image
+                  src={slide.img}
+                  alt={`${slide.titleTop} ${slide.titleAccent}`}
+                  fill
+                  priority={index === 0}
+                  sizes="(max-width: 768px) 100vw, 1280px"
+                  className="object-cover object-[center_25%]"
+                />
 
-             
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                {/* Editorial Dark Scrim */}
+                <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/15" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
 
-              {/* Discount Badge */}
-              <div className="absolute top-1 right-1 lg:top-0.5 lg:right-0.5 z-10">
-                <div className="relative group cursor-pointer">
-                  <div className="relative backdrop-blur-lg rounded-xl overflow-hidden transform group-hover:scale-110 transition-all duration-300 border border-white/40 shadow-xl">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-                    <div className="relative px-2 py-1.5 lg:px-4 lg:py-3">
-                      <div className="flex items-center gap-1.5 lg:gap-3">
-                        <div className="relative shrink-0">
-                          <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-lg group-hover:shadow-red-500/50 transition-all duration-300">
-                            <div className="text-center">
-                              <div className="text-[6px] lg:text-[7px] font-bold text-white/90 uppercase tracking-wide leading-none">Up To</div>
-                              <div className="text-base lg:text-lg font-black text-white leading-none my-0.5">25%</div>
-                              <div className="text-[5px] lg:text-[6px] font-bold text-white/90 uppercase tracking-wide leading-none">OFF</div>
-                            </div>
-                          </div>
-                          <div className="absolute inset-0 rounded-full border-2 border-red-400/0 group-hover:border-red-400/60 group-hover:scale-125 transition-all duration-500"></div>
-                        </div>
-                        <div className="pr-0.5 lg:pr-1">
-                          <div className="text-[9px] lg:text-[11px] font-bold text-white uppercase tracking-wide leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] group-hover:text-red-400 transition-colors duration-300">
-                            Special
-                          </div>
-                          <div className="text-[9px] lg:text-[11px] font-bold text-white uppercase tracking-wide leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] group-hover:text-red-400 transition-colors duration-300">
-                            Offer
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-400/50 to-transparent group-hover:via-red-400 transition-colors duration-300"></div>
+                {/* Left-Aligned Content */}
+                <div className="relative z-10 h-full flex flex-col justify-end md:justify-center px-6 sm:px-10 lg:px-16 pb-14 md:pb-8 max-w-2xl">
+                  <div className="flex items-center gap-2.5 mb-3.5 sm:mb-4">
+                    <span className="h-[2px] w-7 bg-gradient-to-r from-[#F97316] to-[#EA580C]" />
+                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#FB923C]">
+                      {slide.eyebrow}
+                    </span>
                   </div>
-                  <div className="absolute -inset-2 bg-red-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
+
+                  <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-extrabold text-white tracking-[-0.03em] leading-[1.05] mb-3 sm:mb-4">
+                    {slide.titleTop}
+                    <br />
+                    <span className="bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
+                      {slide.titleAccent}
+                    </span>
+                  </h1>
+
+                  <p className="text-sm sm:text-base text-gray-200 leading-relaxed max-w-md mb-6 sm:mb-7">
+                    {slide.subtitle}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                      href={slide.ctaHref}
+                      className="group/btn inline-flex items-center gap-2 h-11 sm:h-12 px-6 sm:px-7 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-lg shadow-orange-500/30 transition-all duration-200"
+                    >
+                      {slide.ctaLabel}
+                      <FiArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+                    </Link>
+
+                    <Link
+                      href={slide.secondaryHref}
+                      className="inline-flex items-center justify-center h-11 sm:h-12 px-5 sm:px-6 rounded-full bg-white/12 hover:bg-white/22 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm transition-all duration-200"
+                    >
+                      {slide.secondaryLabel}
+                    </Link>
+                  </div>
                 </div>
               </div>
+            </SwiperSlide>
+          ))}
+        </Swiper>
 
-              {/* Text */}
-              <div className="absolute inset-0 flex items-end justify-center pb-3 lg:pb-8 px-2 lg:px-4">
-                <p className="text-sm md:text-2xl lg:text-5xl font-bold text-white text-center drop-shadow-lg bg-black/20 backdrop-blur-sm px-3 py-2 lg:px-6 lg:py-3 rounded-2xl border border-white/20">
-                  <Typewriter
-                    words={slide.tagline}
-                    loop
-                    typeSpeed={80}
-                    deleteSpeed={60}
-                    delaySpeed={3000}
-                    cursor
-                    cursorStyle="|"
-                  />
-                </p>
-              </div>
-            </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
+        {/* Bottom Controls Bar */}
+        <div className="pointer-events-none absolute bottom-5 left-6 right-6 sm:left-10 sm:right-10 lg:left-16 lg:right-16 z-20 flex items-center justify-between">
+          <div className="orvella-hero-pagination pointer-events-auto flex items-center gap-2 [&_.swiper-pagination-bullet]:!w-2 [&_.swiper-pagination-bullet]:!bg-white/45 [&_.swiper-pagination-bullet]:!opacity-100 [&_.swiper-pagination-bullet]:!m-0 [&_.swiper-pagination-bullet-active]:!w-8 [&_.swiper-pagination-bullet-active]:!bg-gradient-to-r [&_.swiper-pagination-bullet-active]:!from-[#F97316] [&_.swiper-pagination-bullet-active]:!to-[#EA580C]" />
+
+          <div className="hidden sm:flex items-center gap-2 pointer-events-auto">
+            <button
+              type="button"
+              aria-label="Previous slide"
+              className="orvella-hero-prev h-9 w-9 rounded-full bg-white/12 hover:bg-gradient-to-r hover:from-[#F97316] hover:to-[#EA580C] border border-white/25 hover:border-transparent text-white flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer"
+            >
+              <FiChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next slide"
+              className="orvella-hero-next h-9 w-9 rounded-full bg-white/12 hover:bg-gradient-to-r hover:from-[#F97316] hover:to-[#EA580C] border border-white/25 hover:border-transparent text-white flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer"
+            >
+              <FiChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

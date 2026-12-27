@@ -71,7 +71,7 @@ const CheckOut = ({ cartItems = [] }) => {
           title: 'Missing Information',
           text: 'Please fill in all required fields.',
           icon: 'warning',
-          confirmButtonColor: '#ef4444'
+          confirmButtonColor: '#EF7426'
         });
         setIsProcessing(false);
         return;
@@ -111,15 +111,15 @@ const CheckOut = ({ cartItems = [] }) => {
             window.location.href = data.url;
             return;
           } else {
-            throw new Error('Failed to create checkout session');
+            throw new Error(data.details || data.error || 'Failed to create checkout session');
           }
         } catch (error) {
           console.error('Stripe error:', error);
           Swal.fire({
             title: 'Payment Error',
-            text: 'Failed to initialize payment. Please try again.',
+            text: error.message || 'Failed to initialize payment. Please try again.',
             icon: 'error',
-            confirmButtonColor: '#ef4444'
+            confirmButtonColor: '#EF7426'
           });
           setIsLoadingStripe(false);
           setIsProcessing(false);
@@ -156,7 +156,7 @@ const CheckOut = ({ cartItems = [] }) => {
             </div>
           `,
           icon: 'success',
-          confirmButtonColor: '#ef4444',
+          confirmButtonColor: '#EF7426',
           confirmButtonText: 'Continue Shopping',
           showCancelButton: true,
           cancelButtonText: 'View Orders',
@@ -177,7 +177,7 @@ const CheckOut = ({ cartItems = [] }) => {
           title: 'Order Failed',
           text: result.message || 'Something went wrong while processing your order. Please try again.',
           icon: 'error',
-          confirmButtonColor: '#ef4444'
+          confirmButtonColor: '#EF7426'
         });
       }
     } catch (error) {
@@ -186,7 +186,7 @@ const CheckOut = ({ cartItems = [] }) => {
         title: 'Error',
         text: 'An unexpected error occurred. Please try again.',
         icon: 'error',
-        confirmButtonColor: '#ef4444'
+        confirmButtonColor: '#EF7426'
       });
     } finally {
       setIsProcessing(false);
@@ -567,7 +567,7 @@ const CheckOut = ({ cartItems = [] }) => {
             <button
               type="submit"
               disabled={isProcessing || isLoadingStripe}
-              className="w-full bg-gradient-to-r from-primary to-red-600 hover:from-red-600 hover:to-primary text-white py-4 rounded-2xl font-bold text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white py-3.5 rounded-xl font-bold text-base transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-md shadow-orange-500/25 cursor-pointer"
             >
               {isLoadingStripe ? (
                 <>

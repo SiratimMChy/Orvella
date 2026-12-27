@@ -97,7 +97,7 @@ const AdminOrders = ({ orders = [] }) => {
       text: `Change order status to "${newStatus}"?`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonColor: '#3b82f6',
+      confirmButtonColor: '#EF7426',
       cancelButtonColor: '#6b7280',
       confirmButtonText: 'Yes, Update',
       cancelButtonText: 'Cancel'
@@ -136,7 +136,7 @@ const AdminOrders = ({ orders = [] }) => {
           title: 'Error',
           text: 'Failed to update order status.',
           icon: 'error',
-          confirmButtonColor: '#ef4444'
+          confirmButtonColor: '#EF7426'
         });
       } finally {
         setIsLoading(false);
@@ -172,14 +172,14 @@ const AdminOrders = ({ orders = [] }) => {
             placeholder="Search by Order ID, Customer Name, or Email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
           />
         </div>
         <div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
           >
             <option value="all">All Status</option>
             <option value="confirmed">Confirmed</option>
@@ -258,7 +258,7 @@ const AdminOrders = ({ orders = [] }) => {
           <p className="text-gray-500">No orders match your current filters.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -331,7 +331,7 @@ const AdminOrders = ({ orders = [] }) => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleViewOrder(order)}
-                        className="text-blue-600 hover:text-blue-900"
+                        className="text-[#EA580C] hover:text-[#C2410C] cursor-pointer"
                       >
                         <HiOutlineEye className="w-4 h-4" />
                       </button>
@@ -417,7 +417,7 @@ const AdminOrders = ({ orders = [] }) => {
               {/* Order Items */}
               <div>
                 <h3 className="font-semibold text-gray-900 mb-4">Order Items ({selectedOrder.items?.length || 0})</h3>
-                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                <div className="border border-gray-200 rounded-xl overflow-x-auto">
                   <table className="w-full">
                     <thead className="bg-gray-50">
                       <tr>

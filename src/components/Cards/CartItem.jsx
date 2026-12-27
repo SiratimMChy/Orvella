@@ -22,7 +22,7 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
       text: "This item will be removed from your cart",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "#EF7426",
       cancelButtonColor: "#6b7280",
       confirmButtonText: "Yes, remove it",
       cancelButtonText: "Cancel"
@@ -32,6 +32,7 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
 
         if (result.success) {
           removeItem(_id);
+          window.dispatchEvent(new Event("orvella:cart-updated"));
 
           Swal.fire({
             title: "Removed!",
@@ -58,6 +59,7 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
 
     if (result.success) {
       updateQuantity(_id, quantity + 1);
+      window.dispatchEvent(new Event("orvella:cart-updated"));
     } else {
       Swal.fire({
         title: "Error!",
@@ -73,6 +75,7 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
     const result = await decreaseItemDb(_id, quantity);
     if (result.success) {
       updateQuantity(_id, quantity - 1);
+      window.dispatchEvent(new Event("orvella:cart-updated"));
     } else {
       Swal.fire({
         title: "Error!",
@@ -145,7 +148,7 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
           <button
             onClick={handleDeleteCart}
             disabled={loading}
-            className="flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded-md transition-colors disabled:opacity-50 text-xs"
+            className="flex items-center gap-1 text-[#C2410C] hover:bg-orange-50 px-2 py-1 rounded-md transition-colors disabled:opacity-50 text-xs"
           >
             <HiTrash className="w-3 h-3" />
             <span className="font-medium">Remove</span>
@@ -164,7 +167,7 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
           <button
             onClick={handleDeleteCart}
             disabled={loading}
-            className="flex items-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md sm:rounded-lg transition-colors disabled:opacity-50 text-xs sm:text-sm"
+            className="flex items-center gap-2 text-[#C2410C] hover:bg-orange-50 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md sm:rounded-lg transition-colors disabled:opacity-50 text-xs sm:text-sm"
           >
             <HiTrash className="w-3 h-3 sm:w-4 sm:h-4" />
             <span className="font-medium">Remove</span>

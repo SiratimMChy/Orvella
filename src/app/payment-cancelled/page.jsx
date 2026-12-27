@@ -18,7 +18,7 @@ function PaymentCancelledContent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-rose-50 to-pink-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50/40 flex items-center justify-center p-4">
       <style jsx>{`
         @keyframes fadeInUp {
           from {
@@ -68,14 +68,14 @@ function PaymentCancelledContent() {
       <div className={`max-w-2xl w-full transition-all duration-500 ${isVisible ? 'animate-fadeInUp' : 'opacity-0'}`}>
         <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
           {/* Cancelled Header */}
-          <div className="bg-gradient-to-r from-red-500 via-rose-500 to-pink-500 p-8 relative overflow-hidden">
+          <div className="bg-gradient-to-r from-[#F97316] via-[#EF7426] to-[#EA580C] p-8 relative overflow-hidden">
             <div className="absolute inset-0 bg-white opacity-10"></div>
             <div className="relative z-10 text-center">
               <div className="flex justify-center mb-4">
                 <div className="relative animate-scaleIn animate-shake">
                   <div className="absolute inset-0 bg-white rounded-full blur-2xl opacity-40 animate-pulse"></div>
                   <div className="relative bg-white rounded-full p-4">
-                    <HiXCircle className="w-20 h-20 text-red-500" strokeWidth={2} />
+                    <HiXCircle className="w-20 h-20 text-[#EA580C]" strokeWidth={2} />
                   </div>
                 </div>
               </div>
@@ -143,7 +143,7 @@ function PaymentCancelledContent() {
               <div className="flex flex-col sm:flex-row gap-3 pt-4">
                 <Link
                   href="/cart"
-                  className="flex-1 bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white py-4 rounded-xl font-semibold text-center transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
+                  className="flex-1 bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white py-3.5 rounded-xl font-bold text-center transition-all duration-200 shadow-md shadow-orange-500/20 flex items-center justify-center gap-2"
                 >
                   <HiArrowLeft className="w-5 h-5" />
                   Return to Cart
@@ -164,7 +164,7 @@ function PaymentCancelledContent() {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm">
                   <a 
                     href="mailto:support@orvella.com" 
-                    className="text-red-600 hover:text-red-700 font-medium flex items-center gap-1"
+                    className="text-[#EA580C] hover:text-[#C2410C] font-semibold flex items-center gap-1"
                   >
                     <FiHelpCircle className="w-4 h-4" />
                     Contact Support
@@ -172,7 +172,7 @@ function PaymentCancelledContent() {
                   <span className="hidden sm:inline text-gray-300">|</span>
                   <Link 
                     href="/faq" 
-                    className="text-red-600 hover:text-red-700 font-medium"
+                    className="text-[#EA580C] hover:text-[#C2410C] font-semibold"
                   >
                     View FAQs
                   </Link>
@@ -189,9 +189,9 @@ function PaymentCancelledContent() {
 export default function PaymentCancelled() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-red-50 via-rose-50 to-pink-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50/40 flex items-center justify-center p-4">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-[#EF7426] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600 text-lg">Loading...</p>
         </div>
       </div>

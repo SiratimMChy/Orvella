@@ -1,185 +1,265 @@
 "use client";
-import React, { useState, useEffect } from 'react';
-import { FaPhone, FaEnvelope, FaMapMarkerAlt, FaFacebook, FaInstagram } from 'react-icons/fa';
-import Swal from 'sweetalert2';
+
+import React, { useState } from "react";
+import { FaFacebookF, FaInstagram } from "react-icons/fa";
+import { FiArrowRight } from "react-icons/fi";
+import Swal from "sweetalert2";
+
+const TOPICS = [
+  "Order Help",
+  "Product Question",
+  "Return / Exchange",
+  "Size Help",
+  "Other",
+];
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
+    name: "",
+    email: "",
+    subject: "Order Help",
+    message: "",
   });
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
-    
+
     Swal.fire({
-      title: 'Message Sent!',
-      text: 'Thank you for contacting Orvella! We\'ll get back to you soon.',
-      icon: 'success',
-      confirmButtonColor: '#ef4444',
-      confirmButtonText: 'Great!'
+      title: "Message Sent!",
+      text: "Thank you for contacting Orvella! We'll get back to you soon.",
+      icon: "success",
+      confirmButtonColor: "#EF7426",
+      confirmButtonText: "Done",
     });
-    
-    setFormData({ name: '', email: '', subject: '', message: '' });
+
+    setFormData({
+      name: "",
+      email: "",
+      subject: "Order Help",
+      message: "",
+    });
   };
 
   return (
-    <div className="w-full px-2 lg:px-0 py-8">
-      
-      {/* Header */}
-      <div className="text-center mb-12">
-        <h1 className="text-3xl font-bold text-gray-900 mb-3">Contact Orvella</h1>
-        <p className="text-gray-600">We&apos;re here to help with your fashion needs</p>
-      </div>
+    <section className="w-full px-4 md:px-0 py-8 lg:py-10">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-12 rounded-2xl overflow-hidden border border-gray-200/80 shadow-[0_20px_50px_-28px_rgba(0,0,0,0.16)]">
+          {/* Left Obsidian Editorial Column */}
+          <div className="lg:col-span-5 relative bg-[#0F1114] text-white p-6 sm:p-8 lg:p-9 flex flex-col justify-between overflow-hidden">
+            <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#EF7426]/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-20 w-56 h-56 rounded-full bg-[#F97316]/15 blur-3xl" />
 
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
-          {/* Contact Form */}
-          <div className="flex-1 bg-white rounded-lg shadow-md p-8 flex flex-col">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Send us a message</h2>
-            <form onSubmit={handleSubmit} className="flex flex-col flex-1">
-              <div className="space-y-6 flex-1">
+            <div className="relative z-10">
+              <div className="flex items-center gap-3 mb-5">
+                <span className="h-[2px] w-8 bg-gradient-to-r from-[#F97316] to-[#EA580C]" />
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#FB923C]">
+                  Get in Touch
+                </span>
+              </div>
+
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.1] mb-4">
+                Let&apos;s talk style,{" "}
+                <span className="bg-gradient-to-r from-[#F97316] to-[#FB923C] bg-clip-text text-transparent">
+                  orders &amp; sizing.
+                </span>
+              </h2>
+              <p className="text-sm text-gray-400 leading-relaxed max-w-sm">
+                Whether you need help picking the right size or tracking a parcel, our team replies within 24 hours.
+              </p>
+            </div>
+
+            {/* Direct Info List — Clean Hairlines */}
+            <div className="relative z-10 my-7 divide-y divide-white/10 border-y border-white/10">
+              <div className="py-4 flex items-baseline justify-between gap-4">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400 shrink-0">
+                  Studio
+                </span>
+                <span className="text-sm font-semibold text-white text-right">
+                  212 Fashion Street, Dhaka 1212
+                </span>
+              </div>
+              <div className="py-4 flex items-baseline justify-between gap-4">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400 shrink-0">
+                  Phone
+                </span>
+                <a
+                  href="tel:+8801700123456"
+                  className="text-sm font-semibold text-white hover:text-[#FB923C] transition-colors"
+                >
+                  +880 1700-123456
+                </a>
+              </div>
+              <div className="py-4 flex items-baseline justify-between gap-4">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400 shrink-0">
+                  Email
+                </span>
+                <a
+                  href="mailto:hello@orvella.com"
+                  className="text-sm font-semibold text-white hover:text-[#FB923C] transition-colors"
+                >
+                  hello@orvella.com
+                </a>
+              </div>
+              <div className="py-4 flex items-baseline justify-between gap-4">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400 shrink-0">
+                  Hours
+                </span>
+                <span className="text-sm font-semibold text-white text-right">
+                  9 AM &ndash; 9 PM &bull; Daily
+                </span>
+              </div>
+            </div>
+
+            {/* Social Links */}
+            <div className="relative z-10 flex items-center justify-between gap-4">
+              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                Follow Us
+              </span>
+              <div className="flex items-center gap-2.5">
+                <a
+                  href="#"
+                  aria-label="Orvella Facebook"
+                  className="h-10 w-10 rounded-full border border-white/15 hover:border-transparent hover:bg-gradient-to-r hover:from-[#F97316] hover:to-[#EA580C] text-white flex items-center justify-center transition-all duration-200"
+                >
+                  <FaFacebookF className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="#"
+                  aria-label="Orvella Instagram"
+                  className="h-10 w-10 rounded-full border border-white/15 hover:border-transparent hover:bg-gradient-to-r hover:from-[#F97316] hover:to-[#EA580C] text-white flex items-center justify-center transition-all duration-200"
+                >
+                  <FaInstagram className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Minimalist Underline Form Column */}
+          <div className="lg:col-span-7 bg-white p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+            <div className="mb-6">
+              <h3 className="text-2xl font-extrabold text-gray-900 tracking-tight">
+                Drop us a line
+              </h3>
+              <p className="text-sm text-gray-500 mt-1">
+                Select a topic and share a few details — we&apos;ll take care of the rest.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Name & Email Row */}
+              <div className="grid sm:grid-cols-2 gap-6 sm:gap-8">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="contact-name"
+                    className="block text-[11px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-1"
+                  >
                     Your Name *
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
-                    placeholder="Enter your name"
+                    placeholder="e.g. Ayesha Rahman"
+                    className="w-full py-2.5 bg-transparent border-0 border-b-2 border-gray-200 focus:border-[#EF7426] text-[15px] font-semibold text-gray-900 placeholder:text-gray-300 placeholder:font-normal outline-none transition-colors"
                   />
                 </div>
-                
+
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-[11px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-1"
+                  >
                     Email Address *
                   </label>
                   <input
+                    id="contact-email"
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
-                    placeholder="your@email.com"
+                    placeholder="you@example.com"
+                    className="w-full py-2.5 bg-transparent border-0 border-b-2 border-gray-200 focus:border-[#EF7426] text-[15px] font-semibold text-gray-900 placeholder:text-gray-300 placeholder:font-normal outline-none transition-colors"
                   />
                 </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Subject *
-                  </label>
-                  <select
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
-                  >
-                    <option value="">Choose a topic</option>
-                    <option value="order">Order Help</option>
-                    <option value="product">Product Question</option>
-                    <option value="return">Return/Exchange</option>
-                    <option value="size">Size Help</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-                
-                <div className="flex-1 flex flex-col">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Message *
-                  </label>
-                  <textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                    className="w-full flex-1 min-h-[120px] px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none resize-none"
-                    placeholder="How can we help you?"
-                  ></textarea>
+              </div>
+
+              {/* Interactive Topic Pills */}
+              <div>
+                <p className="block text-[11px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3">
+                  What can we help with?
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {TOPICS.map((topic) => {
+                    const active = formData.subject === topic;
+                    return (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({ ...prev, subject: topic }))
+                        }
+                        className={`px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all duration-200 cursor-pointer ${
+                          active
+                            ? "bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white shadow-sm shadow-orange-500/25"
+                            : "bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-[#EA580C]"
+                        }`}
+                      >
+                        {topic}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-              
-              <button
-                type="submit"
-                className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors mt-6"
-              >
-                Send Message
-              </button>
+
+              {/* Message */}
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="block text-[11px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-1"
+                >
+                  Message *
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  rows={4}
+                  placeholder="Tell us about your order, sizing question, or request..."
+                  className="w-full py-2.5 bg-transparent border-0 border-b-2 border-gray-200 focus:border-[#EF7426] text-[15px] font-medium text-gray-900 placeholder:text-gray-300 placeholder:font-normal outline-none resize-none transition-colors"
+                />
+              </div>
+
+              {/* Submit Button */}
+              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-xs text-gray-400">
+                  Average response time: under 24 hours.
+                </p>
+                <button
+                  type="submit"
+                  className="group inline-flex items-center justify-center gap-2.5 h-12 px-8 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 transition-all duration-200 cursor-pointer"
+                >
+                  Send Message
+                  <FiArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </button>
+              </div>
             </form>
-          </div>
-
-          {/* Contact Info */}
-          <div className="flex-1 flex flex-col gap-8">
-            {/* Contact Details */}
-            <div className="bg-white rounded-lg shadow-md p-8 flex-1">
-              <h3 className="text-xl font-bold text-gray-900 mb-6">Get in touch</h3>
-              <div className="space-y-6">
-                <div className="flex items-start gap-4">
-                  <FaMapMarkerAlt className="text-xl text-red-600 mt-1" />
-                  <div>
-                    <h4 className="font-semibold text-gray-900">Visit our store</h4>
-                    <p className="text-gray-600">212 Fashion Street<br />Dhaka 1212, Bangladesh</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-start gap-4">
-                  <FaPhone className="text-xl text-red-600 mt-1" />
-                  <div>
-                    <h4 className="font-semibold text-gray-900">Call us</h4>
-                    <p className="text-gray-600">+880 1700-123456<br />9 AM - 9 PM, 7 days a week</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-start gap-4">
-                  <FaEnvelope className="text-xl text-red-600 mt-1" />
-                  <div>
-                    <h4 className="font-semibold text-gray-900">Email us</h4>
-                    <p className="text-gray-600">hello@orvella.com<br />We reply within 24 hours</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Social Media */}
-            <div className="bg-white rounded-lg shadow-md p-8">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">Follow us</h3>
-              <p className="text-gray-600 mb-6">Stay updated with our latest collections and offers</p>
-              <div className="flex gap-4">
-                <a 
-                  href="#" 
-                  className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  <FaFacebook />
-                  Facebook
-                </a>
-                <a 
-                  href="#" 
-                  className="flex items-center gap-2 bg-pink-600 text-white px-4 py-2 rounded-lg hover:bg-pink-700 transition-colors"
-                >
-                  <FaInstagram />
-                  Instagram
-                </a>
-              </div>
-            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -3,105 +3,108 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { FiArrowUpRight, FiStar } from "react-icons/fi";
 import CartButton from "../Links/CartButton";
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, isNew = false }) => {
   const {
     _id,
-    title,
-    image,
-    reviews,
-    price,
+    title = "",
+    image = "/placeholder-product.svg",
+    category = "",
+    reviews = 0,
+    ratings = 0,
+    price = 0,
     finalPrice,
-    discount,
-    sold,
+    discount = 0,
+    sold = 0,
   } = product;
 
+  const displayPrice =
+    typeof finalPrice === "number"
+      ? finalPrice
+      : Math.round(price - (price * discount) / 100);
+
   return (
-    <div className="relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
-      {/* Product Image */}
-      <div className="relative h-32 lg:h-56 overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+    <article className="group flex flex-col h-full bg-white rounded-xl border border-gray-200/80 hover:border-orange-200 overflow-hidden transition-all duration-250 hover:shadow-[0_12px_28px_-14px_rgba(234,88,12,0.2)]">
+      {/* Full-Bleed Clothing Image Frame */}
+      <Link
+        href={`/products/${_id}`}
+        className="relative aspect-[3/2] w-full overflow-hidden bg-gray-100 block"
+      >
         <Image
-          src={image}
+          src={image || "/placeholder-product.svg"}
           alt={title}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-700"
+          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
           onError={(e) => {
-            e.currentTarget.src = '/placeholder-product.svg';
+            e.currentTarget.src = "/placeholder-product.svg";
           }}
-          placeholder="blur"
-          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
         />
-        
-        {/* Discount Badge */}
-        {discount > 0 && (
-          <div className="absolute top-2 left-2 lg:top-4 lg:left-4 z-10">
-            <div className="bg-red-600 text-white px-2 py-1 lg:px-4 lg:py-2 rounded-xl font-bold text-[10px] lg:text-sm shadow-xl">
-              <div className="text-[8px] lg:text-xs uppercase tracking-wide">Save</div>
-              <div className="text-sm lg:text-lg leading-none">{discount}%</div>
-            </div>
-          </div>
-        )}
-      </div>
 
-      {/* Product Details */}
-      <div className="p-2.5 lg:p-5">
-        {/* Title */}
-        <div className="flex items-start justify-between gap-1 lg:gap-2 mb-2 lg:mb-3">
-          <Link href={`/products/${_id}`}>
-            <h3 className="text-xs lg:text-base font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-red-600 transition-colors duration-300 cursor-pointer flex-1">
-              {title}
-            </h3>
-          </Link>
+        <div className="absolute top-2 left-2 z-10 flex items-center gap-1">
+          {isNew && (
+            <span className="px-1.5 py-0.5 rounded bg-[#0F1114] text-white text-[9.5px] font-bold uppercase tracking-wider leading-none">
+              New
+            </span>
+          )}
+          {discount > 0 && (
+            <span className="px-1.5 py-0.5 rounded bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white text-[9.5px] font-bold leading-none">
+              -{discount}%
+            </span>
+          )}
         </div>
 
-        {/* Price and Rating */}
-        <div className="flex items-start justify-between mb-2 lg:mb-4">
-          <div>
-            <div className="flex items-baseline gap-1 lg:gap-2 mb-0.5 lg:mb-1">
-              <span className="text-base lg:text-2xl font-black text-gray-900">
-                ৳{finalPrice.toLocaleString()}
+        <span
+          aria-hidden="true"
+          className="hidden sm:flex absolute bottom-2 right-2 h-7 w-7 rounded-full bg-white/95 text-gray-900 items-center justify-center shadow opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200"
+        >
+          <FiArrowUpRight className="w-3.5 h-3.5" />
+        </span>
+      </Link>
+
+      {/* Compact Details */}
+      <div className="p-2.5 sm:p-3 flex flex-col flex-1">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 truncate">
+            {category || "Orvella"}
+          </span>
+          {(ratings > 0 || reviews > 0) && (
+            <span className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-gray-500 shrink-0">
+              <FiStar className="w-3 h-3 text-[#F97316] fill-[#F97316]" />
+              {ratings > 0 ? ratings : reviews}
+            </span>
+          )}
+        </div>
+
+        <Link href={`/products/${_id}`} className="mb-1.5 block">
+          <h3 className="text-xs sm:text-[13.5px] font-bold text-gray-900 group-hover:text-[#EA580C] line-clamp-1 leading-snug transition-colors">
+            {title}
+          </h3>
+        </Link>
+
+        <div className="flex items-baseline justify-between gap-1.5 mt-auto mb-2.5">
+          <div className="flex items-baseline gap-1.5 min-w-0">
+            <span className="text-sm sm:text-[15.5px] font-extrabold text-gray-900 tracking-tight">
+              ৳{displayPrice.toLocaleString()}
+            </span>
+            {discount > 0 && (
+              <span className="text-[10.5px] text-gray-400 line-through font-medium">
+                ৳{price.toLocaleString()}
               </span>
-              {discount > 0 && (
-                <span className="text-[10px] lg:text-sm line-through text-gray-400 font-medium">
-                  ৳{price.toLocaleString()}
-                </span>
-              )}
-            </div>
+            )}
           </div>
-          <div className="text-right">
-            <div className="text-[9px] lg:text-xs text-gray-500">
-              ({reviews} reviews)
-            </div>
-          </div>
-        </div>
-
-        {/* Sold Count */}
-        <div className="flex items-center justify-between mb-2 lg:mb-4 pb-2 lg:pb-4 border-b border-gray-100">
-          <div className="flex items-center gap-1 lg:gap-2">
-            <div className="w-1.5 h-1.5 lg:w-2 lg:h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-[9px] lg:text-xs font-semibold text-gray-600">
+          {sold > 0 && (
+            <span className="text-[10px] font-semibold text-gray-400 shrink-0">
               {sold}+ sold
             </span>
-          </div>
-          <span className="text-[9px] lg:text-xs font-bold text-green-600 bg-green-50 px-1.5 py-0.5 lg:px-2.5 lg:py-1 rounded-full">
-            In Stock
-          </span>
+          )}
         </div>
 
-        {/* Buttons */}
-        <div className="grid grid-cols-2 gap-1.5 lg:gap-2">
-          <Link href={`/products/${_id}`} className="flex-1">
-            <button className="w-full bg-white border-2 border-red-600 text-red-600 py-1.5 lg:py-3 rounded-xl font-bold text-[10px] lg:text-sm hover:bg-red-50 transition-all duration-300">
-              <span className="lg:hidden">View</span>
-              <span className="hidden lg:inline">View Details</span>
-            </button>
-          </Link>
-          <CartButton product={product} className="flex-1" />
-        </div>
+        <CartButton product={product} />
       </div>
-    </div>
+    </article>
   );
 };
 

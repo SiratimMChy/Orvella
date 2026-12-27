@@ -1,0 +1,41 @@
+"use client";
+
+import React, { Suspense } from "react";
+import { usePathname } from "next/navigation";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
+
+const AUTH_ROUTES = ["/login", "/register"];
+
+const SiteShell = ({ children }) => {
+  const pathname = usePathname() || "";
+  const isAuthPage = AUTH_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+
+  if (isAuthPage) {
+    return (
+      <main className="min-h-svh w-full">
+        <Suspense fallback={<div className="min-h-svh flex items-center justify-center">Loading...</div>}>
+          {children}
+        </Suspense>
+      </main>
+    );
+  }
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 w-full">
+        <Navbar />
+      </header>
+      <main className="py-2 md:w-11/12 mx-auto min-h-[calc(100svh-285px)]">
+        <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+      </main>
+      <footer className="w-full">
+        <Footer />
+      </footer>
+    </>
+  );
+};
+
+export default SiteShell;

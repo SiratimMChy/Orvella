@@ -113,7 +113,7 @@ const MyOrders = ({ orders: initialOrders }) => {
       text: `Are you sure you want to cancel order #${orderNumber}?`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ef4444',
+      confirmButtonColor: '#EF7426',
       cancelButtonColor: '#6b7280',
       confirmButtonText: 'Yes, Cancel Order',
       cancelButtonText: 'Keep Order'
@@ -143,14 +143,14 @@ const MyOrders = ({ orders: initialOrders }) => {
             title: 'Order Cancelled!',
             text: 'Your order has been successfully cancelled.',
             icon: 'success',
-            confirmButtonColor: '#ef4444'
+            confirmButtonColor: '#EF7426'
           });
         } else {
           Swal.fire({
             title: 'Cannot Cancel',
             text: response.message || 'Unable to cancel this order.',
             icon: 'error',
-            confirmButtonColor: '#ef4444'
+            confirmButtonColor: '#EF7426'
           });
         }
       } catch (error) {
@@ -158,7 +158,7 @@ const MyOrders = ({ orders: initialOrders }) => {
           title: 'Error',
           text: 'An error occurred while cancelling the order.',
           icon: 'error',
-          confirmButtonColor: '#ef4444'
+          confirmButtonColor: '#EF7426'
         });
       } finally {
         setIsLoading(false);
@@ -172,7 +172,7 @@ const MyOrders = ({ orders: initialOrders }) => {
       text: `Are you sure you want to permanently delete order #${orderNumber}? This action cannot be undone.`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#dc2626',
+      confirmButtonColor: '#C2410C',
       cancelButtonColor: '#6b7280',
       confirmButtonText: 'Yes, Delete Order',
       cancelButtonText: 'Keep Order'
@@ -199,14 +199,14 @@ const MyOrders = ({ orders: initialOrders }) => {
             title: 'Order Deleted!',
             text: 'Your order has been permanently deleted.',
             icon: 'success',
-            confirmButtonColor: '#dc2626'
+            confirmButtonColor: '#C2410C'
           });
         } else {
           Swal.fire({
             title: 'Cannot Delete',
             text: response.message || 'Unable to delete this order.',
             icon: 'error',
-            confirmButtonColor: '#dc2626'
+            confirmButtonColor: '#C2410C'
           });
         }
       } catch (error) {
@@ -214,7 +214,7 @@ const MyOrders = ({ orders: initialOrders }) => {
           title: 'Error',
           text: 'An error occurred while deleting the order.',
           icon: 'error',
-          confirmButtonColor: '#dc2626'
+          confirmButtonColor: '#C2410C'
         });
       } finally {
         setIsLoading(false);
@@ -301,7 +301,7 @@ const MyOrders = ({ orders: initialOrders }) => {
         
         <Link
           href="/products"
-          className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-medium transition-colors"
+          className="inline-flex items-center gap-2 bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white px-7 py-2.5 rounded-full font-bold text-sm transition-all"
         >
           <HiOutlineShoppingBag className="w-5 h-5" />
           Start Shopping
@@ -524,7 +524,7 @@ const MyOrders = ({ orders: initialOrders }) => {
                   Order Items ({selectedOrder.items.length})
                 </h3>
                 
-                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                <div className="border border-gray-200 rounded-xl overflow-x-auto">
                   <table className="w-full">
                     <thead className="bg-gray-50">
                       <tr>

@@ -36,8 +36,8 @@ export default function CheckoutPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading checkout...</p>
+          <div className="w-12 h-12 border-3 border-[#EF7426] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+          <p className="text-sm font-semibold text-gray-600">Loading checkout...</p>
         </div>
       </div>
     );
@@ -52,7 +52,7 @@ export default function CheckoutPage() {
           <p className="text-gray-600 mb-6">Add some items to your cart to checkout</p>
           <Link
             href="/products"
-            className="inline-block bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+            className="inline-block bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white px-7 py-2.5 rounded-full font-bold text-sm transition-all"
           >
             Continue Shopping
           </Link>
