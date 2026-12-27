@@ -7,44 +7,19 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import {
-  FiArrowLeft,
-  FiCheckCircle,
-  FiLoader,
-  FiLock,
-  FiMail,
-  FiShield,
-  FiTruck,
-} from "react-icons/fi";
+import { FiArrowLeft, FiLoader, FiLock, FiMail } from "react-icons/fi";
 import Logo from "../layouts/Logo";
-
-const BRAND_HIGHLIGHTS = [
-  { icon: FiCheckCircle, text: "Curated fashion for men, women & kids" },
-  { icon: FiTruck, text: "Fast & reliable delivery across Bangladesh" },
-  { icon: FiShield, text: "Secure checkout with COD & card payments" },
-];
+import AuthBrandPanel from "./AuthBrandPanel";
+import { getAuthErrorMessage, validatePassword } from "./authValidation";
 
 const LoginForm = () => {
   const params = useSearchParams();
   const router = useRouter();
   const callback = params.get("callbackUrl") || "/";
-  const authError = params.get("error");
-  const authErrorMessage =
-    authError === "OAuthCallback" || authError === "OAuthSignin"
-      ? "Google sign-in failed during callback. Please try again or use your email and password."
-      : authError === "OAuthAccountNotLinked"
-      ? "This email is already registered with another sign-in method."
-      : authError === "AccessDenied"
-      ? "Access was denied. Please sign in with the provider you originally used."
-      : authError
-      ? "Sign-in could not be completed. Please try again."
-      : "";
+  const authErrorMessage = getAuthErrorMessage(params.get("error"));
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState({
-    email: "",
-    password: "",
-  });
+  const [form, setForm] = useState({ email: "", password: "" });
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -54,36 +29,9 @@ const LoginForm = () => {
     e.preventDefault();
     setLoading(true);
 
-    const uppercase = /[A-Z]/;
-    const lowercase = /[a-z]/;
-
-    if (form.password.length < 6) {
-      Swal.fire({
-        title: "Password Error",
-        text: "Password must be at least 6 characters long.",
-        icon: "error",
-        confirmButtonColor: "#EF7426",
-      });
-      setLoading(false);
-      return;
-    }
-    if (!uppercase.test(form.password)) {
-      Swal.fire({
-        title: "Password Error",
-        text: "Password must contain at least one uppercase letter.",
-        icon: "error",
-        confirmButtonColor: "#EF7426",
-      });
-      setLoading(false);
-      return;
-    }
-    if (!lowercase.test(form.password)) {
-      Swal.fire({
-        title: "Password Error",
-        text: "Password must contain at least one lowercase letter.",
-        icon: "error",
-        confirmButtonColor: "#EF7426",
-      });
+    const passwordError = validatePassword(form.password);
+    if (passwordError) {
+      Swal.fire({ title: "Password Error", text: passwordError, icon: "error", confirmButtonColor: "#EF7426" });
       setLoading(false);
       return;
     }
@@ -103,77 +51,35 @@ const LoginForm = () => {
         confirmButtonColor: "#EF7426",
       });
     } else {
-      Swal.fire({
-        title: "Success",
-        text: "Welcome to Orvella",
-        icon: "success",
-        confirmButtonColor: "#EF7426",
-      });
+      Swal.fire({ title: "Success", text: "Welcome to Orvella", icon: "success", confirmButtonColor: "#EF7426" });
       router.push(callback);
     }
     setLoading(false);
   };
 
   const handleGoogleLogin = async () => {
-    await signIn("google", {
-      callbackUrl: callback,
-    });
+    await signIn("google", { callbackUrl: callback });
   };
 
   return (
     <div className="min-h-svh py-4 sm:py-6 px-3 sm:px-4 flex flex-col items-center justify-center bg-gradient-to-b from-orange-50/40 via-white to-white dark:from-[#0B0C0F] dark:via-[#0B0C0F] dark:to-[#0B0C0F]">
       <div className="w-full max-w-[780px] mb-2.5 flex items-center justify-between">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[#EA580C] dark:hover:text-[#FB923C] transition-colors"
-        >
+        <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[#EA580C] dark:hover:text-[#FB923C] transition-colors">
           <FiArrowLeft className="w-3.5 h-3.5" />
           Back to store
         </Link>
       </div>
+
       {loading && (
         <div className="fixed inset-0 z-50 bg-white/80 dark:bg-[#0B0C0F]/80 backdrop-blur-xs flex flex-col justify-center items-center gap-3">
           <FiLoader className="w-9 h-9 animate-spin text-[#EA580C]" />
-          <p className="text-sm font-bold text-gray-800 dark:text-gray-100 tracking-wide">
-            Signing you in...
-          </p>
+          <p className="text-sm font-bold text-gray-800 dark:text-gray-100 tracking-wide">Signing you in...</p>
         </div>
       )}
 
       <div className="w-full max-w-[780px] rounded-2xl overflow-hidden bg-white dark:bg-[#14161B] border border-gray-200/80 dark:border-white/10 shadow-[0_20px_54px_-22px_rgba(234,88,12,0.2)] grid lg:grid-cols-12">
-        {/* Left Orange Gradient Brand Panel */}
-        <div className="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-7 bg-gradient-to-br from-[#F97316] via-[#EF7426] to-[#C2410C] text-white overflow-hidden">
-          <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-white/15 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-14 w-52 h-52 rounded-full bg-orange-300/20 blur-2xl" />
+        <AuthBrandPanel variant="login" />
 
-          <div className="relative z-10">
-            <div className="inline-flex items-center bg-white rounded-xl px-3.5 py-2 shadow-md shadow-black/10">
-              <Logo variant="light" className="h-7 w-auto" />
-            </div>
-          </div>
-
-          <div className="relative z-10 space-y-3 my-5">
-            <h2 className="text-2xl font-extrabold leading-tight tracking-tight">
-              Dress with confidence, every single day.
-            </h2>
-            <p className="text-xs text-orange-50 leading-relaxed">
-              Sign in to track orders and enjoy faster checkout at Orvella.
-            </p>
-          </div>
-
-          <div className="relative z-10 space-y-2.5">
-            {BRAND_HIGHLIGHTS.map(({ icon: Icon, text }) => (
-              <div key={text} className="flex items-center gap-2.5 text-[11.5px] font-semibold text-white/95">
-                <span className="h-6 w-6 rounded-md bg-white/15 flex items-center justify-center shrink-0">
-                  <Icon className="w-3 h-3" />
-                </span>
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right Form Panel */}
         <div className="lg:col-span-7 p-4 sm:p-7 flex flex-col justify-center">
           <div className="mb-4">
             <div className="lg:hidden mb-3">
@@ -182,30 +88,21 @@ const LoginForm = () => {
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-orange-50 text-[#EA580C] text-[10.5px] font-bold uppercase tracking-wider mb-2">
               Member Sign In
             </span>
-            <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              Welcome Back
-            </h1>
+            <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">Welcome Back</h1>
             <p className="text-xs sm:text-[13px] text-gray-500 dark:text-gray-400 mt-1">
               Enter your credentials to continue to Orvella.
             </p>
           </div>
 
           {authErrorMessage && (
-            <div
-              role="alert"
-              className="mb-3 rounded-xl border border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-500/10 px-3.5 py-2.5 text-xs font-semibold text-[#C2410C] dark:text-[#FDBA74]"
-            >
+            <div role="alert" className="mb-3 rounded-xl border border-orange-200 dark:border-orange-500/30 bg-orange-50 dark:bg-orange-500/10 px-3.5 py-2.5 text-xs font-semibold text-[#C2410C] dark:text-[#FDBA74]">
               {authErrorMessage}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-3">
-            {/* Email Field */}
             <div>
-              <label
-                htmlFor="login-email"
-                className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1"
-              >
+              <label htmlFor="login-email" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
                 Email Address
               </label>
               <div className="relative">
@@ -224,19 +121,12 @@ const LoginForm = () => {
               </div>
             </div>
 
-            {/* Password Field */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label
-                  htmlFor="login-password"
-                  className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                >
+                <label htmlFor="login-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300">
                   Password
                 </label>
-                <Link
-                  href="/forgot-password"
-                  className="text-[11.5px] font-semibold text-[#EA580C] hover:text-[#C2410C] hover:underline transition-colors"
-                >
+                <Link href="/forgot-password" className="text-[11.5px] font-semibold text-[#EA580C] hover:text-[#C2410C] hover:underline transition-colors">
                   Forgot password?
                 </Link>
               </div>
@@ -264,7 +154,6 @@ const LoginForm = () => {
               </div>
             </div>
 
-            {/* Login Button */}
             <button
               disabled={loading}
               type="submit"
@@ -273,7 +162,6 @@ const LoginForm = () => {
               Sign In
             </button>
 
-            {/* Divider */}
             <div className="relative py-1">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200 dark:border-white/10" />
@@ -285,7 +173,6 @@ const LoginForm = () => {
               </div>
             </div>
 
-            {/* Google Login */}
             <button
               type="button"
               onClick={handleGoogleLogin}
@@ -295,13 +182,9 @@ const LoginForm = () => {
               Continue with Google
             </button>
 
-            {/* Register Switch */}
             <p className="text-center text-xs sm:text-[13px] text-gray-600 dark:text-gray-400 pt-1.5">
               Don&apos;t have an account?{" "}
-              <Link
-                href="/register"
-                className="text-[#EA580C] font-bold hover:text-[#C2410C] hover:underline transition-colors"
-              >
+              <Link href="/register" className="text-[#EA580C] font-bold hover:text-[#C2410C] hover:underline transition-colors">
                 Create Account
               </Link>
             </p>

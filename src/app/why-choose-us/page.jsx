@@ -1,16 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import {
-  FaShippingFast,
-  FaShieldAlt,
-  FaUndo,
-  FaHeadset,
-  FaStar,
-  FaCreditCard,
-  FaLeaf,
-  FaUsers,
-  FaArrowRight,
-} from "react-icons/fa";
+import { FaArrowRight, FaStar } from "react-icons/fa";
+import { FEATURES, TESTIMONIALS } from "@/data/whyChooseUsData";
 
 export const metadata = {
   title: "Why Choose Us",
@@ -18,86 +9,10 @@ export const metadata = {
     "Discover why Orvella is your trusted fashion destination. Free shipping, secure payment, easy returns, and dedicated support.",
 };
 
-const FEATURES = [
-  {
-    icon: FaShippingFast,
-    title: "Free Shipping",
-    description:
-      "Free delivery on orders above ৳5,000. Fast and reliable shipping across Bangladesh.",
-  },
-  {
-    icon: FaShieldAlt,
-    title: "Secure Payment",
-    description:
-      "Protected payment checkout with encrypted gateways so your information stays safe.",
-  },
-  {
-    icon: FaUndo,
-    title: "Easy Returns",
-    description:
-      "7-day hassle-free return policy. Not satisfied with the fit? Return or exchange easily.",
-  },
-  {
-    icon: FaHeadset,
-    title: "Dedicated Support",
-    description:
-      "Helpful customer support via phone, email, and contact form 7 days a week.",
-  },
-  {
-    icon: FaStar,
-    title: "Premium Quality",
-    description:
-      "Hand-picked fabrics with careful quality inspection for comfort and lasting wear.",
-  },
-  {
-    icon: FaCreditCard,
-    title: "Flexible Payment",
-    description:
-      "Choose Cash on Delivery or secure card payment via Stripe at checkout.",
-  },
-  {
-    icon: FaLeaf,
-    title: "Thoughtful Packaging",
-    description:
-      "Clean, mindful packaging practices designed to protect your order and reduce waste.",
-  },
-  {
-    icon: FaUsers,
-    title: "Growing Community",
-    description:
-      "Join thousands of happy customers across Bangladesh who trust Orvella daily.",
-  },
-];
-
-const TESTIMONIALS = [
-  {
-    name: "Sarah Ahmed",
-    role: "Verified Customer",
-    initials: "SA",
-    quote:
-      "Amazing quality and fast delivery! The clothes fit perfectly and the fabric feels so comfortable.",
-  },
-  {
-    name: "Rahul Khan",
-    role: "Verified Customer",
-    initials: "RK",
-    quote:
-      "Best online shopping experience! Customer service is responsive and exchanges are effortless.",
-  },
-  {
-    name: "Fatima Islam",
-    role: "Verified Customer",
-    initials: "FI",
-    quote:
-      "Love the variety and style! My kids' outfits from Orvella are easily their favorites.",
-  },
-];
-
 const WhyChooseUsPage = () => {
   return (
     <section className="w-full px-4 md:px-0 py-10 lg:py-14">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
           <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200/70 dark:border-orange-500/25 text-[#EA580C] dark:text-[#FB923C] text-xs font-bold uppercase tracking-wider mb-4">
             The Orvella Promise
@@ -113,7 +28,6 @@ const WhyChooseUsPage = () => {
           </p>
         </div>
 
-        {/* Features Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
@@ -133,7 +47,6 @@ const WhyChooseUsPage = () => {
           ))}
         </div>
 
-        {/* Testimonials */}
         <div className="bg-white dark:bg-[#14161B] rounded-3xl border border-gray-200/80 dark:border-white/10 p-6 sm:p-10 shadow-xs mb-10">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
@@ -172,7 +85,6 @@ const WhyChooseUsPage = () => {
           </div>
         </div>
 
-        {/* CTA Banner */}
         <div className="relative rounded-3xl bg-gradient-to-r from-[#F97316] via-[#EF7426] to-[#EA580C] p-8 sm:p-12 text-center text-white overflow-hidden shadow-xl shadow-orange-500/20">
           <div className="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-white/15 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-orange-300/25 blur-2xl" />

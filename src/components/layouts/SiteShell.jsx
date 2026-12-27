@@ -6,14 +6,18 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 const AUTH_ROUTES = ["/login", "/register"];
+const ADMIN_ROUTES = ["/dashboard", "/orders", "/add-product"];
 
 const SiteShell = ({ children }) => {
   const pathname = usePathname() || "";
   const isAuthPage = AUTH_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
+  const isAdminPage = ADMIN_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
 
-  if (isAuthPage) {
+  if (isAuthPage || isAdminPage) {
     return (
       <main className="min-h-svh w-full">
         <Suspense fallback={<div className="min-h-svh flex items-center justify-center">Loading...</div>}>

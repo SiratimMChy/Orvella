@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { redirect } from "next/navigation";
 import AdminOrders from "@/components/admin/Orders";
+import AdminShell from "@/components/admin/AdminShell";
 
 const { dbConnect, collections } = require("@/lib/dbConnect");
 const orderCollection = dbConnect(collections.ORDER);
@@ -36,6 +37,11 @@ const OrdersPage = async () => {
       city: order.city || '',
       postalCode: order.postalCode || '',
       paymentMethod: order.paymentMethod || 'cod',
+      paymentStatus: order.paymentStatus || (order.paymentMethod === 'stripe' ? 'paid' : 'unpaid'),
+      transactionId: order.transactionId || '',
+      subtotal: typeof order.subtotal === 'number' ? order.subtotal : order.totalPrice,
+      shippingCost: typeof order.shippingCost === 'number' ? order.shippingCost : 0,
+      discount: typeof order.discount === 'number' ? order.discount : 0,
       specialInstructions: order.specialInstructions || '',
       userEmail: order.userEmail || '',
       userName: order.userName || '',
@@ -57,11 +63,9 @@ const OrdersPage = async () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#0B0C0F]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <AdminOrders orders={orders} />
-      </div>
-    </div>
+    <AdminShell active="orders">
+      <AdminOrders orders={orders} />
+    </AdminShell>
   );
 };
 
