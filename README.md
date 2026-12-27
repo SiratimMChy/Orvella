@@ -1,12 +1,13 @@
 # Orvella
 
-Full-stack fashion e-commerce platform built as a modular monolith on Next.js 16 (App Router), React 19, MongoDB, NextAuth, and Stripe. Covers men's, ladies', and kids' apparel browsing with variant-aware carts, light/dark theming, dual checkout (Cash on Delivery and Stripe BDT), automated A4 PDF receipt emails, and a role-based admin suite.
+Orvella is a modern fashion e-commerce store I designed and built for men's, ladies', and kids' clothing. Shoppers can browse products with smart filters, pick sizes and colors, save favorites to a wishlist, switch between light and dark mode, pay with Cash on Delivery or Stripe, and automatically receive a clean PDF receipt by email. Admins get their own dashboard to track sales, manage orders, and add or edit products.
 
 Live demo: https://orvella-zeta.vercel.app
 
 ## Table of Contents
 
-- [Architectural Snapshot](#architectural-snapshot)
+- [Overview](#overview)
+- [Tech Stack](#tech-stack)
 - [Software Architecture](#software-architecture)
   - [System Architecture](#system-architecture)
   - [Software Architectural Design](#software-architectural-design)
@@ -14,32 +15,49 @@ Live demo: https://orvella-zeta.vercel.app
 - [Project File Architecture](#project-file-architecture)
 - [API Endpoints and Server Actions](#api-endpoints-and-server-actions)
 - [Features](#features)
-- [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Deployment](#deployment)
-- [Known Limitations and Roadmap](#known-limitations-and-roadmap)
-- [Contributing](#contributing)
+- [Known Limitations and Next Steps](#known-limitations-and-next-steps)
 - [License](#license)
 - [Contact](#contact)
 
-## Architectural Snapshot
+## Overview
 
-| Attribute | Choice |
+The whole store lives inside a single Next.js 16 app so it is simple to run, update, and deploy. Pages that just display data load straight from MongoDB on the server, while actions like signing in, updating the cart, placing an order, or managing products run safely on the backend with real checks for prices, stock, and user roles.
+
+On the design side, Orvella uses an orange gradient accent (`#F97316` to `#EA580C`) across both light and dark themes, a responsive 2/3/4 column product grid, distraction-free login and register pages, and a clean sidebar dashboard for admins. Under the hood, all 130 `.js` and `.jsx` source files in `src/` are split into small, easy-to-read modules—every single file is under 200 lines.
+
+## Tech Stack
+
+| Category | Technologies |
 | --- | --- |
-| Architectural Style | Modular monolith (single Next.js 16 App Router deployment) |
-| Rendering Model | Hybrid SSR / Server Components for reads, Client Components for interactivity |
-| Mutation Surface | Next.js Server Actions for internal RPC; Route Handlers for OAuth and Stripe |
-| Persistence | MongoDB Atlas via native driver (`ServerApiVersion.v1`, `strict: true`) |
-| Identity & Sessions | NextAuth JWT sessions (Credentials + Google OAuth with verified account linking) |
-| Payments | Cash on Delivery and Stripe Hosted Checkout (BDT default, coupon-based discounts) |
-| Document & Email Pipeline | Zero-dependency Node.js A4 `%PDF-1.4` generator attached via Nodemailer SMTP |
-| Design System | Tailwind CSS v4 + DaisyUI v5, orange gradient accent (`#F97316` to `#EA580C`), light/dark |
-| Codebase Convention | 130 JS/JSX modules under `src/`, every module strictly under 200 lines |
+| Frontend & Framework | Next.js 16 (App Router), React 19, Tailwind CSS v4, DaisyUI v5 |
+| Database | MongoDB Atlas (native `mongodb` driver, strict API v1) |
+| Authentication | NextAuth v4 (Email/Password with `bcryptjs` + Google OAuth) |
+| Payments | Stripe Checkout & Coupons (BDT default) + Cash on Delivery |
+| Emails & Receipts | Nodemailer (Gmail SMTP) + custom zero-dependency A4 PDF generator |
+| UI Utilities | Swiper (hero slider), SweetAlert2 (alerts & toasts), React Icons, Heroicons |
+
+| Package | Version | What It Does |
+| --- | --- | --- |
+| `next` | `16.1.2` | Pages, server rendering, Server Actions, and API routes |
+| `react` / `react-dom` | `19.2.3` | Powers all interactive UI components |
+| `mongodb` | `7.0.0` | Connects directly to MongoDB Atlas collections |
+| `next-auth` | `4.24.13` | Handles login sessions for email/password and Google |
+| `stripe` | `20.4.0` | Creates checkout sessions, applies coupons, and verifies payments |
+| `@stripe/stripe-js` | `8.8.0` | Loads Stripe tools on the client side |
+| `nodemailer` | `7.0.12` | Sends order emails and attaches the PDF receipt |
+| `bcryptjs` | `3.0.3` | Hashes and checks user passwords safely |
+| `tailwindcss` | `4.1.18` | Utility-first styling and responsive layout (`@tailwindcss/postcss`) |
+| `daisyui` | `5.5.14` | Theme plugin and handy UI styling primitives |
+| `swiper` | `12.0.3` | Smooth crossfade slider in the homepage hero section |
+| `sweetalert2` | `11.26.17` | Styled confirmation popups and toast notifications |
+| `react-icons` / `@heroicons/react` | `5.5.0` / `2.2.0` | Interface icons across the storefront and admin panel |
 
 ## Software Architecture
 
-Orvella avoids premature microservice overhead by isolating storefront presentation, backend RPC mutations, HTTP integrations, and domain helpers inside strict folder boundaries within one deployable Next.js application. Server Components read directly from MongoDB with zero client waterfall, while write operations pass through authenticated Server Actions or Route Handlers that enforce pricing, ownership, and role invariants on the server.
+Everything is organized cleanly by job so a developer can jump into any part of the project right away. Client components handle clicks and forms, a route guard keeps private pages protected, Server Actions and API routes handle business logic and security, and helper files in `src/lib/` talk to MongoDB, Stripe, Google, and Gmail.
 
 ### System Architecture
 
@@ -103,16 +121,16 @@ flowchart TB
 
 ### Software Architectural Design
 
-| Layer | Location | Primary Responsibility | Allowed Dependencies |
+| Layer | Location | What It Handles | Uses |
 | --- | --- | --- | --- |
-| Route Guard | `src/proxy.js` | Redirects unauthenticated traffic away from `/dashboard`, `/cart`, `/checkout`, and `/my-orders` | `next-auth/jwt`, `next/server` |
-| App Router Pages | `src/app/` | Route composition, metadata/SEO, loading skeletons, error boundaries, server-side role gates | Components, Server Actions, `src/lib/` |
-| Chrome & Shells | `src/components/layouts/`, `src/components/admin/AdminShell.jsx` | Storefront navigation/footer (`SiteShell`), print hiding, distraction-free auth shell, admin sidebar | UI components, session state, `navData.js` |
-| Feature UI Modules | `src/components/` | Domain-grouped UI containers and sub-components (`home/`, `products/`, `payment/`, `admin/`, `auth/`, `Cards/`, `Links/`, `contact/`, `ui/`) | Shared libs (`orderMeta.js`), Server Actions, APIs |
-| Static Content Data | `src/data/` | Structured FAQ and marketing content decoupled from JSX templates | Icons only where required |
-| Server Actions | `src/actions/server/` | Authenticated RPC queries and mutations with validation, authorization, and `revalidatePath()` | `src/lib/`, MongoDB, NextAuth session |
-| Route Handlers | `src/app/api/` | NextAuth endpoints and Stripe HTTP JSON checkout/verification contracts | `src/lib/`, Stripe SDK, MongoDB |
-| Domain & Libs | `src/lib/` | Pure helpers, database driver, auth callbacks, PDF byte-stream builder, email memos, SMTP transport | Environment config, external SDKs |
+| Route Guard | `src/proxy.js` | Sends signed-out visitors to `/login` when opening `/dashboard`, `/cart`, `/checkout`, or `/my-orders` | `next-auth/jwt`, `next/server` |
+| App Router Pages | `src/app/` | Page layouts, SEO metadata, loading states, error screens, and admin access checks | Components, Server Actions, `src/lib/` |
+| Chrome & Shells | `src/components/layouts/`, `src/components/admin/AdminShell.jsx` | Storefront navbar/footer (`SiteShell`), clean auth screens, printable view hiding, and admin sidebar | UI components, session state, `navData.js` |
+| Feature UI Modules | `src/components/` | Small, focused components grouped by feature (`home/`, `products/`, `payment/`, `admin/`, `auth/`, `Cards/`, `Links/`, `contact/`, `ui/`) | Shared libs (`orderMeta.js`), Server Actions, APIs |
+| Static Content Data | `src/data/` | Plain data arrays for FAQ and Why Choose Us pages | Icons only where needed |
+| Server Actions | `src/actions/server/` | Secure server functions for login, products, cart, and orders with role and input checks | `src/lib/`, MongoDB, NextAuth session |
+| Route Handlers | `src/app/api/` | NextAuth login endpoints and Stripe checkout/verification routes | `src/lib/`, Stripe SDK, MongoDB |
+| Domain & Libs | `src/lib/` | Database helper, auth rules, PDF builder, email templates, and Gmail SMTP wrapper | Environment config, external SDKs |
 
 ### Data Flow Diagram (DFD)
 
@@ -215,7 +233,7 @@ orvella/
 │   │   ├── forgot-password/page.jsx
 │   │   ├── kids/page.jsx
 │   │   ├── ladies/page.jsx
-│   │   ├── login/page.jsx                         # Distraction-free auth shell
+│   │   ├── login/page.jsx                         # Clean auth screen (no header/footer)
 │   │   ├── men/page.jsx
 │   │   ├── my-orders/
 │   │   │   ├── loading.jsx
@@ -230,7 +248,7 @@ orvella/
 │   │   │   ├── loading.jsx
 │   │   │   └── page.jsx
 │   │   ├── provider-mismatch/page.jsx
-│   │   ├── register/page.jsx                      # Distraction-free auth shell
+│   │   ├── register/page.jsx                      # Clean auth screen (no header/footer)
 │   │   ├── update-admin/page.jsx
 │   │   ├── why-choose-us/page.jsx
 │   │   ├── wishlist/page.jsx
@@ -268,8 +286,8 @@ orvella/
 │   │   │   ├── Orders.jsx
 │   │   │   └── Products.jsx
 │   │   ├── auth/
-│   │   │   ├── AuthBrandPanel.jsx                 # Shared split-panel visual for login/register
-│   │   │   ├── authValidation.js                  # Shared password rules and OAuth error map
+│   │   │   ├── AuthBrandPanel.jsx                 # Shared split panel for login/register
+│   │   │   ├── authValidation.js                  # Password rules and OAuth error messages
 │   │   │   ├── LoginForm.jsx
 │   │   │   ├── RegisterForm.jsx
 │   │   │   └── SocialButton.jsx
@@ -283,7 +301,7 @@ orvella/
 │   │   │   ├── checkout/
 │   │   │   │   ├── CheckoutFormSections.jsx
 │   │   │   │   ├── CheckoutOrderSummary.jsx
-│   │   │   │   ├── OrderConfirmedModal.jsx        # Boutique receipt confirmation modal
+│   │   │   │   ├── OrderConfirmedModal.jsx        # Receipt-style order confirmation popup
 │   │   │   │   └── PaymentMethodSection.jsx
 │   │   │   ├── orders/
 │   │   │   │   ├── MyOrderCard.jsx
@@ -334,25 +352,25 @@ orvella/
 │   │   ├── skeleton/
 │   │   │   └── ProductSkeleton.jsx
 │   │   └── ui/
-│   │       └── OrvellaSelect.jsx                  # Themed accessible select dropdown
+│   │       └── OrvellaSelect.jsx                  # Custom themed dropdown select
 │   ├── data/
 │   │   ├── faqData.js
 │   │   └── whyChooseUsData.js
 │   └── lib/
-│       ├── AdminInvoice.js                        # Admin notification email HTML memo
-│       ├── analyticsHelpers.js                    # Pure MongoDB order/product aggregator
+│       ├── AdminInvoice.js                        # Admin order alert HTML email
+│       ├── analyticsHelpers.js                    # Order and product analytics aggregator
 │       ├── authOptions.js                         # NextAuth providers and account linking
-│       ├── dbConnect.js                           # MongoDB strict client and collection map
-│       ├── invoiceShared.js                       # Shared email HTML escaping and formatters
-│       ├── orderInvoice.js                        # Customer invoice email HTML memo
+│       ├── dbConnect.js                           # MongoDB client and collection map
+│       ├── invoiceShared.js                       # Shared email escaping and formatters
+│       ├── orderInvoice.js                        # Customer invoice HTML email
 │       ├── orderMeta.js                           # Shared order status styles and formatters
-│       ├── orderServerHelpers.js                  # Validation, serialization, email dispatch
-│       ├── pdfPrimitives.js                       # Low-level PDF text/wrap/assembly helpers
-│       ├── productHelpers.js                      # Product filter, sort, and payload sanitizer
-│       ├── receiptPdf.js                          # Pure Node.js A4 PDF receipt generator
-│       ├── sendEmail.js                           # Nodemailer SMTP wrapper with attachments
+│       ├── orderServerHelpers.js                  # Order validation, formatting, email sending
+│       ├── pdfPrimitives.js                       # Low-level PDF text and layout helpers
+│       ├── productHelpers.js                      # Filter, sort, and product payload helpers
+│       ├── receiptPdf.js                          # Pure Node.js A4 PDF receipt builder
+│       ├── sendEmail.js                           # Nodemailer SMTP helper with attachments
 │       ├── stripe.js                              # Client Stripe loader
-│       └── stripeHelpers.js                       # Server re-pricing, line items, receipt builder
+│       └── stripeHelpers.js                       # Server re-pricing and receipt builder
 ├── eslint.config.mjs
 ├── jsconfig.json
 ├── LICENSE.md
@@ -368,11 +386,11 @@ orvella/
 
 ### API Route Handlers
 
-| Method | Path | Auth | Responsibility |
+| Method | Path | Access | What It Does |
 | --- | --- | --- | --- |
-| `GET` / `POST` | `/api/auth/[...nextauth]` | Public | NextAuth sign-in, callback, session, and CSRF handlers |
-| `POST` | `/api/create-checkout-session` | Optional session | Re-prices items from MongoDB, applies shipping/coupon rules, inserts `pending_orders`, returns Stripe `{ url, sessionId }` |
-| `POST` | `/api/verify-payment?session_id=...` | Stripe session proof | Verifies `paid` status, deduplicates on `transactionId`, writes `payments` & `orders`, clears `cart`, sends emails + PDF receipt, returns `receipt` |
+| `GET` / `POST` | `/api/auth/[...nextauth]` | Public | Handles sign-in, Google OAuth callbacks, sessions, and CSRF protection |
+| `POST` | `/api/create-checkout-session` | Optional session | Re-checks product prices in MongoDB, applies shipping/coupon rules, saves a temporary `pending_orders` record, and returns Stripe's checkout URL |
+| `POST` | `/api/verify-payment?session_id=...` | Stripe session proof | Confirms payment succeeded, avoids duplicates, saves `payments` and `orders`, clears the cart, emails the PDF receipt, and returns receipt data |
 
 ### Server Actions
 
@@ -385,54 +403,34 @@ orvella/
 
 ## Features
 
-**Storefront and Customer Features**
-- Editorial homepage with crossfade hero slider (single-line mobile CTAs), category banners (`Men Wear`, `Ladies Wear`, `Kids Wear`), Best Sellers, New Arrivals, About section, and split Contact section
-- Full catalog filtering (`/products`) by category, size, color, price range, sale status, search, and sort order, plus dedicated category pages (`/men`, `/ladies`, `/kids`)
-- Product detail page with ratings, specifications (`material`, `fit`, `gender`, `brand`), care instructions, Q&A, tags, stock indicator, size chart modal, wishlist toggle, and variant-aware Add to Cart
-- Persistent client wishlist (`/wishlist`) and light/dark theme toggle stored in `localStorage`
-- Persistent shopping cart with color/size variant pills, quantity stepping (1 to 10), item removal, and live navbar badge sync
-- Dual checkout (COD and Stripe BDT) with automatic free shipping (`>= 5,000 BDT`) and 5% bulk discount (`>= 10,000 BDT`)
-- Printable boutique receipt page (`/payment-success`) and automated PDF receipt email attachment
-- Order history (`/my-orders`) with 15-second polling, status-change toasts, detail modal, cancellation (before dispatch), and deletion of eligible orders
-- Authentication with email/password, Google OAuth, and verified-email account linking
-- Informational routes: `/about`, `/contact`, `/faq`, `/why-choose-us`, `/forgot-password`
+**For Shoppers**
+- Clean homepage with a fade hero slider, category cards (`Men Wear`, `Ladies Wear`, `Kids Wear`), Best Sellers, New Arrivals, About, and Contact sections
+- Full product catalog (`/products`) with search, sorting, and filters for category, size, color, price range, and sale items, plus dedicated `/men`, `/ladies`, and `/kids` pages
+- Detailed product pages with ratings, fabric/fit specs, care instructions, Q&A, stock status, a size chart popup, wishlist toggle, and color/size selection before adding to cart
+- Saved wishlist (`/wishlist`) and light/dark mode toggle remembered in `localStorage`
+- Persistent shopping cart with variant tags, quantity controls (1 to 10), item removal, and live navbar bag count
+- Checkout with both Cash on Delivery and Stripe card payment in BDT, free shipping from `5,000 BDT`, and an automatic 5% discount from `10,000 BDT`
+- Printable receipt page (`/payment-success`) plus an emailed A4 PDF receipt
+- Order tracking page (`/my-orders`) with automatic refresh, status-change alerts, order details popup, and cancel/delete options before shipping
+- Email/password login and Google sign-in that safely links verified emails without losing existing cart or order history
 
-**Admin Features**
-- Protected sidebar shell (`AdminShell`) shared across `/dashboard`, `/orders`, and `/add-product`
-- Live analytics dashboard (`/dashboard`) with KPI cards, interactive revenue bar chart (`14D`, `4M`, `6M`, `1Y` defaulting to `1Y`), order status distribution, payment mix, recent orders, top sellers, category breakdown, and low-stock watchlist
-- Order management console (`/orders`) with pipeline counts, status filtering, search, copyable order IDs, fulfillment progress bar, detail modal, and email-triggering status updates
-- Product catalog studio (`/add-product`) with Grid/Table toggle, stock filters, live product-card preview modal, size/color presets, and MongoDB-backed create/update/delete actions
-
-## Tech Stack
-
-| Package | Version | Role |
-| --- | --- | --- |
-| `next` | `16.1.2` | App Router framework, SSR, Server Actions, Route Handlers |
-| `react` / `react-dom` | `19.2.3` | UI rendering |
-| `mongodb` | `7.0.0` | Native MongoDB driver (`ServerApiVersion.v1`, `strict: true`) |
-| `next-auth` | `4.24.13` | Credentials and Google OAuth with JWT sessions |
-| `stripe` | `20.4.0` | Server-side Checkout Sessions, coupons, and payment verification |
-| `@stripe/stripe-js` | `8.8.0` | Client-side Stripe loader |
-| `nodemailer` | `7.0.12` | Transactional emails and PDF receipt attachments via Gmail SMTP |
-| `bcryptjs` | `3.0.3` | Password hashing |
-| `tailwindcss` | `4.1.18` | Utility-first styling (`@tailwindcss/postcss`) |
-| `daisyui` | `5.5.14` | Theme plugin and utility primitives |
-| `swiper` | `12.0.3` | Hero carousel with fade effect |
-| `sweetalert2` | `11.26.17` | Themed confirmation dialogs and toast notifications |
-| `react-icons` / `@heroicons/react` | `5.5.0` / `2.2.0` | UI icon sets |
+**For Admins**
+- Dedicated sidebar layout (`AdminShell`) connecting `/dashboard`, `/orders`, and `/add-product`
+- Live analytics dashboard (`/dashboard`) with sales KPIs, an interactive revenue chart (`14D`, `4M`, `6M`, `1Y` defaulting to `1Y`), order status breakdown, payment split, recent orders, top sellers, category mix, and low-stock watchlist
+- Order management (`/orders`) with status tabs, search, copyable order IDs, progress bar, full order popup, and status updates that email the customer automatically
+- Product studio (`/add-product`) with Grid/Table views, stock filters, live card preview, size/color presets, and full MongoDB create, edit, and delete support
 
 ## Getting Started
 
-### Prerequisites
+### What You Need
 
-- Node.js 18 or higher
-- npm
-- MongoDB Atlas cluster (or local MongoDB instance)
+- Node.js 18 or higher and npm
+- A MongoDB Atlas cluster (or local MongoDB)
 - Google Cloud OAuth 2.0 credentials
-- Stripe account (test mode keys for development)
-- Gmail account with an App Password for SMTP
+- A Stripe account (test mode keys work great for local dev)
+- A Gmail account with an App Password for sending emails
 
-### Installation
+### Run It Locally
 
 ```bash
 git clone https://github.com/SiratimMChy/Orvella.git
@@ -440,22 +438,22 @@ cd Orvella
 npm install
 ```
 
-Create a `.env` file in the project root using the template below, then start the development server:
+Add a `.env` file in the project root (see below), then start the dev server:
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000` in your browser.
 
-### Available Scripts
+### Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Build production bundle |
-| `npm start` | Start production server |
-| `npm run lint` | Run ESLint across the project |
+| `npm run dev` | Starts the local Next.js development server |
+| `npm run build` | Builds the production bundle |
+| `npm start` | Runs the built app in production mode |
+| `npm run lint` | Checks the codebase with ESLint |
 
 ## Environment Variables
 
@@ -484,51 +482,42 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key
 # STRIPE_CURRENCY=bdt
 ```
 
-Notes:
+Helpful notes:
 - Generate `NEXTAUTH_SECRET` with `openssl rand -base64 32`.
-- Configure `http://localhost:3000/api/auth/callback/google` and your production callback URL in Google Cloud Console.
-- When running locally while `.env` points `NEXTAUTH_URL` to production, override `NEXTAUTH_URL=http://localhost:3000` inside `.env.local` so OAuth cookies match localhost.
+- Add `http://localhost:3000/api/auth/callback/google` and your live domain callback URL in Google Cloud Console.
+- If `.env` uses your live URL for `NEXTAUTH_URL`, put `NEXTAUTH_URL=http://localhost:3000` in `.env.local` while testing Google login locally.
 - `EMAIL_PASS` must be a Gmail App Password (requires 2-Step Verification).
-- Never commit `.env` files to version control; `.env` and `.env*` are ignored via `.gitignore`.
-- See [STRIPE_SETUP.md](./STRIPE_SETUP.md) for test card numbers and Stripe dashboard setup.
+- Never push `.env` files to GitHub—they are ignored by `.gitignore`.
+- Check [STRIPE_SETUP.md](./STRIPE_SETUP.md) for test cards and Stripe dashboard setup.
 
 ## Deployment
 
 Orvella is deployed on Vercel:
 
 1. Import the repository into Vercel.
-2. Add all environment variables above, setting `NEXTAUTH_URL` to the production domain.
-3. Add the production Google OAuth redirect URI (`https://<your-domain>/api/auth/callback/google`).
-4. Ensure MongoDB Atlas network access permits connections from your deployment environment.
-5. Deploy and verify sign-in, catalog queries, COD orders, Stripe checkout, and PDF receipt delivery.
+2. Add all environment variables above with `NEXTAUTH_URL` pointing to your live domain.
+3. Add your live Google OAuth redirect URI (`https://<your-domain>/api/auth/callback/google`).
+4. Make sure MongoDB Atlas allows connections from your deployment.
+5. Deploy and test login, browsing, COD orders, Stripe checkout, and email PDF receipts.
 
-## Known Limitations and Roadmap
+## Known Limitations and Next Steps
 
-Current gaps before scaling to high-volume production traffic:
-- Stripe orders finalize on `/api/verify-payment` after browser redirect; adding a signed `checkout.session.completed` webhook will guarantee fulfillment if a customer closes the tab early.
-- Wishlist persistence (`WishlistProvider`) is stored in browser `localStorage` instead of syncing to MongoDB across devices.
-- Newsletter, contact, and `/forgot-password` forms currently submit client-side without persistent backend endpoints or reset tokens.
-- Remote product images reside on `i.ibb.co.com`; migrating to a dedicated image CDN (Cloudinary or S3) would improve uptime and caching.
-
-Planned improvements:
-- Signed Stripe webhook handler (`checkout.session.completed`)
-- MongoDB-backed wishlist sync and customer address book
-- Password reset token flow and persistent contact/newsletter APIs
-- Automated unit and integration tests for pricing rules, cart operations, and authorization guards
-
-## Contributing
-
-This repository is proprietary and not open for public contributions. Pull requests or forks require prior written permission from the author.
+A few things I still plan to improve:
+- Stripe orders currently finish inside `/api/verify-payment` after redirect—adding a Stripe webhook (`checkout.session.completed`) will cover cases where a buyer closes the tab before returning.
+- The wishlist is saved in browser `localStorage` instead of syncing across devices in MongoDB.
+- The newsletter, contact, and forgot-password forms currently submit on the client side without saving to the database or sending reset tokens yet.
+- Product images are hosted on `i.ibb.co.com`; moving them to a dedicated CDN like Cloudinary or S3 will make loading even more reliable.
+- Automated tests for pricing rules, cart checks, and admin permissions are planned next.
 
 ## License
 
-Copyright (c) 2026 Siratim Mustakim Chowdhury. All rights reserved. This project and its design are my personal work and may not be copied or reused without written permission. See [LICENSE.md](./LICENSE.md) for details.
+Copyright (c) 2026 Siratim Mustakim Chowdhury. All rights reserved. This project and its design are my personal work—please do not copy, modify, or reuse any part of it without written permission. Read [LICENSE.md](./LICENSE.md) for the full notice.
 
 ## Contact
 
 Siratim Mustakim Chowdhury
 
-- Email: chowdhurysiratimmustakim@gmail.com
+- Email: chysiratimmustakim@gmail.com
 - GitHub: https://github.com/SiratimMChy
 - LinkedIn: https://www.linkedin.com/in/siratim-mustakim-chowdhury/
 - Live Demo: https://orvella-zeta.vercel.app
