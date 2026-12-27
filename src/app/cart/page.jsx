@@ -21,7 +21,7 @@ const CartPage = async () => {
           <div className="flex items-center gap-2 mb-3">
             <Link
               href="/products"
-              className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-600 hover:text-[#EA580C] transition-colors"
+              className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 hover:text-[#EA580C] transition-colors"
             >
               <FiArrowLeft className="w-4 h-4" />
               <span>Continue Shopping</span>
@@ -30,7 +30,7 @@ const CartPage = async () => {
 
           <div className="flex flex-wrap items-center gap-3">
             <HiOutlineShoppingBag className="w-7 h-7 text-[#EA580C]" />
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
               Shopping Cart
             </h1>
             {cartItems.length > 0 && (
@@ -42,14 +42,14 @@ const CartPage = async () => {
         </div>
 
         {cartItems.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-gray-200/80 p-8 sm:p-12">
+          <div className="bg-white dark:bg-[#14161B] rounded-2xl border border-gray-200/80 dark:border-white/10 p-8 sm:p-12">
             <div className="text-center space-y-4">
               <div className="w-16 h-16 mx-auto bg-orange-50 rounded-full flex items-center justify-center">
                 <HiOutlineShoppingBag className="w-8 h-8 text-[#EA580C]" />
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">
                   Your cart is empty
                 </h2>
                 <p className="text-gray-500 max-w-md mx-auto text-sm">
@@ -67,7 +67,7 @@ const CartPage = async () => {
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-6">
+          <div className="bg-white dark:bg-[#14161B] rounded-2xl border border-gray-200/80 dark:border-white/10 p-4 sm:p-6">
             <Cart cartItem={cartItems} />
           </div>
         )}

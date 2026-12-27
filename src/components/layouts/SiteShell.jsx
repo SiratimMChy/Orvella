@@ -25,13 +25,13 @@ const SiteShell = ({ children }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full">
+      <header className="sticky top-0 z-50 w-full print:hidden">
         <Navbar />
       </header>
-      <main className="py-2 md:w-11/12 mx-auto min-h-[calc(100svh-285px)]">
+      <main className="py-2 md:w-11/12 mx-auto min-h-[calc(100svh-285px)] print:py-0 print:w-full">
         <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
       </main>
-      <footer className="w-full">
+      <footer className="w-full dark:border-t dark:border-white/10 print:hidden">
         <Footer />
       </footer>
     </>

@@ -32,15 +32,20 @@ const AddProductPage = async () => {
       description: product.description || '',
       image: product.image || '',
       stock: product.stock || 0,
+      sizes: Array.isArray(product.sizes) ? product.sizes : [],
+      colors: Array.isArray(product.colors) ? product.colors : [],
       featured: product.featured || false,
-      createdAt: product.createdAt || new Date().toISOString(),
+      createdAt:
+        product.createdAt instanceof Date
+          ? product.createdAt.toISOString()
+          : (product.createdAt || new Date().toISOString()),
     }));
   } catch (error) {
     console.error("Error fetching products:", error);
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#0B0C0F]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <AdminProducts products={products} />
       </div>

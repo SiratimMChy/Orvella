@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="og-a" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74" />
+      <stop offset="55%" stop-color="#F97316" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <linearGradient id="og-b" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EA580C" />
+      <stop offset="100%" stop-color="#C2410C" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0F1114" />
+  <g transform="translate(-3, -4)">
+    <path
+      d="M35 12 C21 12 10 22.5 10 36 C10 49.5 21 60 35 60 C41.5 60 47.4 57.6 51.8 53.7 L43.5 45.2 C41.2 47.2 38.2 48.4 35 48.4 C27.8 48.4 22 42.9 22 36 C22 29.1 27.8 23.6 35 23.6 C39 23.6 42.6 25.3 45 28 L53.5 19.6 C48.9 14.9 42.3 12 35 12 Z"
+      fill="url(#og-a)"
+    />
+    <path
+      d="M53.5 19.6 C57.6 23.9 60 29.7 60 36 C60 42.8 57.1 49.1 51.8 53.7 L43.5 45.2 C46.4 42.8 48 39.6 48 36 C48 32.9 46.8 30.1 45 28 Z"
+      fill="url(#og-b)"
+    />
+  </g>
+</svg>

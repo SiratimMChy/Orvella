@@ -1,17 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import React, { useId } from "react";
+import React, { useId, useSyncExternalStore } from "react";
+import { useTheme } from "../providers/ThemeProvider";
+
+const emptySubscribe = () => () => {};
 
 const Logo = ({
   className = "h-10 sm:h-11 w-auto",
-  variant = "light",
+  variant = "auto",
   onClick,
 }) => {
   const uid = useId().replace(/:/g, "");
+  const { isDark } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
   const gradA = `orvella-loop-a-${uid}`;
   const gradB = `orvella-loop-b-${uid}`;
-  const wordmarkColor = variant === "dark" ? "#FFFFFF" : "#0F1114";
+  const useDarkText = variant === "dark" || (variant === "auto" && mounted && isDark);
+  const wordmarkColor = useDarkText ? "#FFFFFF" : "#0F1114";
 
   return (
     <Link

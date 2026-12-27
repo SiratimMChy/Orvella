@@ -72,7 +72,7 @@ const SLIDES = [
 
 const Hero = () => {
   return (
-    <div className="w-full px-4 md:px-0 pt-4 sm:pt-5 pb-2">
+    <div className="w-full px-3 sm:px-4 md:px-0 pt-3 sm:pt-5 pb-2">
       <div className="relative max-w-7xl mx-auto rounded-2xl lg:rounded-3xl overflow-hidden shadow-[0_24px_64px_-24px_rgba(0,0,0,0.3)] group/hero">
         <Swiper
           effect="fade"
@@ -95,12 +95,13 @@ const Hero = () => {
         >
           {SLIDES.map((slide, index) => (
             <SwiperSlide key={slide.img}>
-              <div className="relative h-[320px] sm:h-[380px] md:h-[420px] lg:h-[460px] w-full bg-[#0F1114]">
+              <div className="relative h-[300px] min-[380px]:h-[320px] sm:h-[380px] md:h-[420px] lg:h-[460px] w-full bg-[#0F1114]">
                 <Image
                   src={slide.img}
                   alt={`${slide.titleTop} ${slide.titleAccent}`}
                   fill
-                  priority={index === 0}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  preload={index === 0}
                   sizes="(max-width: 768px) 100vw, 1280px"
                   className="object-cover object-[center_25%]"
                 />
@@ -110,15 +111,15 @@ const Hero = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
 
                 {/* Left-Aligned Content */}
-                <div className="relative z-10 h-full flex flex-col justify-end md:justify-center px-6 sm:px-10 lg:px-16 pb-14 md:pb-8 max-w-2xl">
-                  <div className="flex items-center gap-2.5 mb-3.5 sm:mb-4">
-                    <span className="h-[2px] w-7 bg-gradient-to-r from-[#F97316] to-[#EA580C]" />
-                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#FB923C]">
+                <div className="relative z-10 h-full flex flex-col justify-end md:justify-center px-4 sm:px-10 lg:px-16 pb-12 sm:pb-14 md:pb-8 max-w-2xl">
+                  <div className="flex items-center gap-2 mb-2.5 sm:mb-4">
+                    <span className="h-[2px] w-5 sm:w-7 bg-gradient-to-r from-[#F97316] to-[#EA580C] shrink-0" />
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.16em] text-[#FB923C] truncate">
                       {slide.eyebrow}
                     </span>
                   </div>
 
-                  <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-extrabold text-white tracking-[-0.03em] leading-[1.05] mb-3 sm:mb-4">
+                  <h1 className="text-[26px] min-[380px]:text-3xl sm:text-5xl lg:text-[58px] font-extrabold text-white tracking-[-0.03em] leading-[1.06] mb-2.5 sm:mb-4">
                     {slide.titleTop}
                     <br />
                     <span className="bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
@@ -126,22 +127,22 @@ const Hero = () => {
                     </span>
                   </h1>
 
-                  <p className="text-sm sm:text-base text-gray-200 leading-relaxed max-w-md mb-6 sm:mb-7">
+                  <p className="text-xs min-[380px]:text-[13px] sm:text-base text-gray-200 leading-relaxed max-w-md mb-4 sm:mb-7">
                     {slide.subtitle}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-nowrap items-center gap-2 sm:gap-3">
                     <Link
                       href={slide.ctaHref}
-                      className="group/btn inline-flex items-center gap-2 h-11 sm:h-12 px-6 sm:px-7 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-lg shadow-orange-500/30 transition-all duration-200"
+                      className="group/btn inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 min-[380px]:px-4 sm:px-5 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-[11.5px] min-[380px]:text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 shadow-md shadow-orange-500/25 transition-all duration-200"
                     >
                       {slide.ctaLabel}
-                      <FiArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+                      <FiArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover/btn:translate-x-1 transition-transform" />
                     </Link>
 
                     <Link
                       href={slide.secondaryHref}
-                      className="inline-flex items-center justify-center h-11 sm:h-12 px-5 sm:px-6 rounded-full bg-white/12 hover:bg-white/22 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm transition-all duration-200"
+                      className="inline-flex items-center justify-center h-9 sm:h-10 px-3 min-[380px]:px-3.5 sm:px-5 rounded-full bg-white/12 hover:bg-white/22 border border-white/30 text-white text-[11.5px] min-[380px]:text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 backdrop-blur-sm transition-all duration-200"
                     >
                       {slide.secondaryLabel}
                     </Link>
@@ -153,7 +154,7 @@ const Hero = () => {
         </Swiper>
 
         {/* Bottom Controls Bar */}
-        <div className="pointer-events-none absolute bottom-5 left-6 right-6 sm:left-10 sm:right-10 lg:left-16 lg:right-16 z-20 flex items-center justify-between">
+        <div className="pointer-events-none absolute bottom-4 sm:bottom-5 left-4 right-4 sm:left-10 sm:right-10 lg:left-16 lg:right-16 z-20 flex items-center justify-between">
           <div className="orvella-hero-pagination pointer-events-auto flex items-center gap-2 [&_.swiper-pagination-bullet]:!w-2 [&_.swiper-pagination-bullet]:!bg-white/45 [&_.swiper-pagination-bullet]:!opacity-100 [&_.swiper-pagination-bullet]:!m-0 [&_.swiper-pagination-bullet-active]:!w-8 [&_.swiper-pagination-bullet-active]:!bg-gradient-to-r [&_.swiper-pagination-bullet-active]:!from-[#F97316] [&_.swiper-pagination-bullet-active]:!to-[#EA580C]" />
 
           <div className="hidden sm:flex items-center gap-2 pointer-events-auto">

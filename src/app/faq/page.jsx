@@ -139,16 +139,16 @@ const FAQPage = () => {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
-          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200/70 text-[#EA580C] text-xs font-bold uppercase tracking-wider mb-4">
+          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200/70 dark:border-orange-500/25 text-[#EA580C] dark:text-[#FB923C] text-xs font-bold uppercase tracking-wider mb-4">
             Help Center
           </span>
-          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-gray-900 tracking-tight mb-3">
+          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-gray-900 dark:text-white tracking-tight mb-3">
             Frequently Asked{" "}
             <span className="bg-gradient-to-r from-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
               Questions
             </span>
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
             Find quick answers about orders, shipping, returns, payments, and sizing at Orvella.
           </p>
         </div>
@@ -158,11 +158,11 @@ const FAQPage = () => {
           {FAQS.map((category, categoryIndex) => (
             <div
               key={category.category}
-              className="bg-white rounded-3xl border border-gray-200/80 shadow-[0_10px_32px_-18px_rgba(0,0,0,0.08)] p-5 sm:p-8"
+              className="bg-white dark:bg-[#14161B] rounded-3xl border border-gray-200/80 dark:border-white/10 shadow-[0_10px_32px_-18px_rgba(0,0,0,0.12)] p-5 sm:p-8"
             >
-              <div className="flex items-center gap-3 pb-4 mb-5 border-b border-gray-100">
+              <div className="flex items-center gap-3 pb-4 mb-5 border-b border-gray-100 dark:border-white/10">
                 <span className="h-6 w-1.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C]" />
-                <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">
+                <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white tracking-tight">
                   {category.category}
                 </h2>
               </div>
@@ -176,8 +176,8 @@ const FAQPage = () => {
                       key={faq.question}
                       className={`rounded-2xl border transition-all duration-200 ${
                         isOpen
-                          ? "border-orange-300 bg-orange-50/40"
-                          : "border-gray-200/90 bg-white hover:border-orange-200"
+                          ? "border-orange-300 dark:border-orange-500/40 bg-orange-50/40 dark:bg-orange-500/10"
+                          : "border-gray-200/90 dark:border-white/10 bg-white dark:bg-[#14161B] hover:border-orange-200 dark:hover:border-orange-500/30"
                       }`}
                     >
                       <button
@@ -188,7 +188,7 @@ const FAQPage = () => {
                       >
                         <span
                           className={`text-sm sm:text-[15px] font-bold leading-snug transition-colors ${
-                            isOpen ? "text-[#EA580C]" : "text-gray-900"
+                            isOpen ? "text-[#EA580C] dark:text-[#FB923C]" : "text-gray-900 dark:text-gray-100"
                           }`}
                         >
                           {faq.question}
@@ -197,7 +197,7 @@ const FAQPage = () => {
                           className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
                             isOpen
                               ? "bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white rotate-180"
-                              : "bg-gray-100 text-gray-500"
+                              : "bg-gray-100 text-gray-500 dark:bg-white/[0.08] dark:text-gray-300"
                           }`}
                         >
                           <FiChevronDown className="w-4 h-4" />
@@ -206,7 +206,7 @@ const FAQPage = () => {
 
                       {isOpen && (
                         <div className="px-5 pb-4 pt-0">
-                          <p className="text-sm text-gray-600 leading-relaxed">
+                          <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                             {faq.answer}
                           </p>
                         </div>

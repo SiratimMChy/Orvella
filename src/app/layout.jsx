@@ -2,6 +2,10 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import SiteShell from "@/components/layouts/SiteShell";
 import NextAuthProvider from "@/components/providers/NextAuthProvider";
+import ThemeProvider from "@/components/providers/ThemeProvider";
+import WishlistProvider from "@/components/providers/WishlistProvider";
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('orvella-theme')==='dark'?'dark':'light';var r=document.documentElement;if(t==='dark'){r.classList.add('dark');}else{r.classList.remove('dark');}r.setAttribute('data-theme',t);}catch(e){}})();`;
 
 const poppins = Geist({
   subsets: ["latin"],
@@ -96,9 +100,10 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
     ],
     apple: [
       { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
@@ -107,14 +112,14 @@ export const metadata = {
       {
         rel: "mask-icon",
         url: "/safari-pinned-tab.svg",
-        color: "#ef4444",
+        color: "#ef7426",
       },
     ],
   },
   manifest: "/site.webmanifest",
   other: {
-    "msapplication-TileColor": "#ef4444",
-    "theme-color": "#ffffff",
+    "msapplication-TileColor": "#ef7426",
+    "theme-color": "#ef7426",
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "default",
     "apple-mobile-web-app-title": "Orvella",
@@ -133,15 +138,21 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <NextAuthProvider>
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
-        className={`${poppins.className} antialiased`}
+        className={`${poppins.className} antialiased bg-white text-gray-900 dark:bg-[#0B0C0F] dark:text-gray-100 transition-colors duration-200`}
       >
-          <SiteShell>{children}</SiteShell>
-        
+        <NextAuthProvider>
+          <ThemeProvider>
+            <WishlistProvider>
+              <SiteShell>{children}</SiteShell>
+            </WishlistProvider>
+          </ThemeProvider>
+        </NextAuthProvider>
       </body>
     </html>
-    </NextAuthProvider>
   );
 }

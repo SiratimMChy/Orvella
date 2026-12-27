@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
     openGraph: {
       title,
       description: description?.slice(0, 160) || "Premium quality product from Orvella.",
-      url: `https://orvella.vercel.app/products/${id}`,
+      url: `https://orvella-zeta.vercel.app/products/${id}`,
       siteName: "Orvella Fashion Store",
       images: [{ url: image || "https://i.ibb.co.com/bjYxg5HB/image.png", width: 1200, height: 630, alt: title }],
       type: "website",
@@ -42,7 +42,7 @@ const ProductDetailsPage = async ({ params }) => {
   if (!product || !product.title) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-2xl font-extrabold text-gray-900">Product Not Found</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">Product Not Found</h1>
         <p className="text-sm text-gray-500 mt-2 mb-6">
           The product you&apos;re looking for doesn&apos;t exist.
         </p>
@@ -86,7 +86,7 @@ const ProductDetailsPage = async ({ params }) => {
       : Math.round(price - (price * discount) / 100);
 
   return (
-    <section className="w-full px-4 md:px-0 py-6 lg:py-8">
+    <section className="w-full px-3 sm:px-4 md:px-0 py-5 sm:py-6 lg:py-8">
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-5 text-xs font-semibold">
@@ -103,22 +103,23 @@ const ProductDetailsPage = async ({ params }) => {
               </Link>
             </li>
             <li className="text-gray-300">/</li>
-            <li className="text-gray-900 truncate max-w-[240px] sm:max-w-md">
+            <li className="text-gray-900 dark:text-white truncate max-w-[240px] sm:max-w-md">
               {title}
             </li>
           </ol>
         </nav>
 
         {/* Main Product Panel */}
-        <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 bg-white rounded-2xl border border-gray-200/80 shadow-xs p-4 sm:p-6 lg:p-8">
+        <div className="grid lg:grid-cols-12 gap-5 lg:gap-10 bg-white dark:bg-[#14161B] rounded-2xl border border-gray-200/80 dark:border-white/10 shadow-xs p-3.5 sm:p-6 lg:p-8">
           {/* Left: Product Image */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="relative aspect-[3/2] sm:aspect-[4/3] w-full rounded-xl overflow-hidden bg-gray-100">
+            <div className="relative aspect-[3/2] sm:aspect-[4/3] w-full rounded-xl overflow-hidden bg-gray-100 dark:bg-[#1C1F26]">
               <Image
                 src={image || "/placeholder-product.svg"}
                 alt={title}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
+                unoptimized={/^https?:\/\//i.test(image || "")}
                 className="object-cover object-center"
                 priority
               />
@@ -130,22 +131,22 @@ const ProductDetailsPage = async ({ params }) => {
             </div>
 
             {/* Compact Trust Strip */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="flex flex-col items-center text-center p-3 rounded-xl bg-orange-50/60 border border-orange-100">
-                <FiTruck className="w-4 h-4 text-[#EA580C] mb-1" />
-                <span className="text-[11px] font-bold text-gray-800">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+              <div className="flex flex-col items-center text-center p-2 sm:p-3 rounded-xl bg-orange-50/60 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20">
+                <FiTruck className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] mb-1" />
+                <span className="text-[10px] sm:text-[11px] font-bold text-gray-800 dark:text-gray-200 leading-tight">
                   Free over ৳5,000
                 </span>
               </div>
-              <div className="flex flex-col items-center text-center p-3 rounded-xl bg-orange-50/60 border border-orange-100">
-                <FiShield className="w-4 h-4 text-[#EA580C] mb-1" />
-                <span className="text-[11px] font-bold text-gray-800">
+              <div className="flex flex-col items-center text-center p-2 sm:p-3 rounded-xl bg-orange-50/60 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20">
+                <FiShield className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] mb-1" />
+                <span className="text-[10px] sm:text-[11px] font-bold text-gray-800 dark:text-gray-200 leading-tight">
                   Secure Payment
                 </span>
               </div>
-              <div className="flex flex-col items-center text-center p-3 rounded-xl bg-orange-50/60 border border-orange-100">
-                <FiRotateCcw className="w-4 h-4 text-[#EA580C] mb-1" />
-                <span className="text-[11px] font-bold text-gray-800">
+              <div className="flex flex-col items-center text-center p-2 sm:p-3 rounded-xl bg-orange-50/60 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20">
+                <FiRotateCcw className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] mb-1" />
+                <span className="text-[10px] sm:text-[11px] font-bold text-gray-800 dark:text-gray-200 leading-tight">
                   7-Day Returns
                 </span>
               </div>
@@ -168,12 +169,12 @@ const ProductDetailsPage = async ({ params }) => {
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight leading-snug mb-2.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight leading-snug mb-2.5">
               {title}
             </h1>
 
             {/* Ratings */}
-            <div className="flex flex-wrap items-center gap-2.5 pb-4 mb-4 border-b border-gray-100 text-xs sm:text-sm">
+            <div className="flex flex-wrap items-center gap-2.5 pb-4 mb-4 border-b border-gray-100 dark:border-white/10 text-xs sm:text-sm">
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => {
                   const starValue = i + 1;
@@ -186,16 +187,16 @@ const ProductDetailsPage = async ({ params }) => {
                   return <FaRegStar key={i} className="text-gray-300" />;
                 })}
               </div>
-              <span className="font-bold text-gray-900">{ratings}</span>
+              <span className="font-bold text-gray-900 dark:text-white">{ratings}</span>
               <span className="text-gray-400">({reviews} reviews)</span>
-              <span className="text-gray-300">|</span>
-              <span className="font-semibold text-gray-600">{sold}+ sold</span>
+              <span className="text-gray-300 dark:text-white/20">|</span>
+              <span className="font-semibold text-gray-600 dark:text-gray-300">{sold}+ sold</span>
             </div>
 
             {/* Price & Stock */}
             <div className="mb-5">
               <div className="flex items-baseline gap-2.5">
-                <span className="text-3xl font-extrabold text-gray-900 tracking-tight">
+                <span className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
                   ৳{displayPrice.toLocaleString()}
                 </span>
                 {discount > 0 && (
@@ -230,20 +231,20 @@ const ProductDetailsPage = async ({ params }) => {
             />
 
             {/* Description & Specs */}
-            <div className="border-t border-gray-100 mt-6 pt-5 space-y-5">
+            <div className="border-t border-gray-100 dark:border-white/10 mt-6 pt-5 space-y-5">
               {description && (
                 <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-1.5">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white mb-1.5">
                     Description
                   </h2>
-                  <p className="text-sm text-gray-600 leading-relaxed">
+                  <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                     {description}
                   </p>
                 </div>
               )}
 
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white mb-2">
                   Specifications
                 </h2>
                 <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm">
@@ -257,10 +258,10 @@ const ProductDetailsPage = async ({ params }) => {
                     .map(([label, val]) => (
                       <div
                         key={label}
-                        className="flex justify-between py-1.5 border-b border-gray-100"
+                        className="flex justify-between py-1.5 border-b border-gray-100 dark:border-white/10"
                       >
-                        <span className="text-gray-500">{label}</span>
-                        <span className="font-semibold text-gray-900">{val}</span>
+                        <span className="text-gray-500 dark:text-gray-400">{label}</span>
+                        <span className="font-semibold text-gray-900 dark:text-white">{val}</span>
                       </div>
                     ))}
                 </div>
@@ -268,10 +269,10 @@ const ProductDetailsPage = async ({ params }) => {
 
               {washCare.length > 0 && (
                 <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-1.5">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white mb-1.5">
                     Care Instructions
                   </h2>
-                  <ul className="space-y-1 text-sm text-gray-600">
+                  <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-300">
                     {washCare.map((instruction, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <span className="text-[#EA580C] font-bold">&bull;</span>
@@ -284,19 +285,19 @@ const ProductDetailsPage = async ({ params }) => {
 
               {qna.length > 0 && (
                 <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white mb-2">
                     Q &amp; A
                   </h2>
                   <div className="space-y-2.5">
                     {qna.map((item, i) => (
                       <div
                         key={i}
-                        className="rounded-xl border border-gray-200/80 p-3.5 bg-gray-50/50"
+                        className="rounded-xl border border-gray-200/80 dark:border-white/10 p-3.5 bg-gray-50/50 dark:bg-white/[0.04]"
                       >
-                        <p className="text-sm font-bold text-gray-900">
+                        <p className="text-sm font-bold text-gray-900 dark:text-white">
                           {item.question}
                         </p>
-                        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+                        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1">
                           {item.answer}
                         </p>
                       </div>
@@ -310,7 +311,7 @@ const ProductDetailsPage = async ({ params }) => {
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold"
+                      className="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-white/[0.08] text-gray-600 dark:text-gray-300 text-[11px] font-semibold"
                     >
                       #{tag}
                     </span>

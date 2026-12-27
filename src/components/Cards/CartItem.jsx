@@ -11,7 +11,7 @@ import { HiPlus, HiMinus, HiTrash } from "react-icons/hi2";
 import Swal from "sweetalert2";
 
 const CartItem = ({ item, removeItem, updateQuantity }) => {
-  const { title, image, quantity, price, _id } = item;
+  const { title, image, quantity, price, _id, selectedColor, selectedSize } = item;
 
   const [loading, setLoading] = useState(false);
 
@@ -87,32 +87,47 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg sm:rounded-xl p-3 sm:p-6 hover:shadow-md transition-shadow">
-      <div className="flex items-start gap-3 sm:gap-4">
+    <div className="bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-white/10 rounded-lg sm:rounded-xl p-2.5 sm:p-6 hover:shadow-md transition-shadow">
+      <div className="flex items-start gap-2.5 sm:gap-4">
         {/* Product Image */}
-        <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 relative shrink-0">
+        <div className="w-14 h-14 min-[380px]:w-16 min-[380px]:h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 relative shrink-0">
           <Image
             src={image}
             alt={title}
             fill
             sizes="(max-width: 640px) 64px, (max-width: 768px) 80px, 96px"
+            unoptimized={/^https?:\/\//i.test(image || "")}
             className="object-cover rounded-md sm:rounded-lg"
           />
         </div>
 
         {/* Product Info */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-gray-900 text-sm sm:text-base md:text-lg mb-1 sm:mb-2 line-clamp-2">
+          <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base md:text-lg mb-1 line-clamp-2">
             {title}
           </h3>
-          <p className="text-gray-600 mb-2 sm:mb-4 text-xs sm:text-sm">
+          {(selectedColor || selectedSize) && (
+            <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+              {selectedColor && (
+                <span className="px-2 py-0.5 rounded-md bg-orange-50 dark:bg-orange-500/15 text-[#EA580C] dark:text-[#FB923C] text-[10.5px] font-bold">
+                  Color: {selectedColor}
+                </span>
+              )}
+              {selectedSize && (
+                <span className="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 text-[10.5px] font-bold">
+                  Size: {selectedSize}
+                </span>
+              )}
+            </div>
+          )}
+          <p className="text-gray-600 dark:text-gray-400 mb-2 sm:mb-4 text-xs sm:text-sm">
             <span className="font-medium">৳{price}</span> each
           </p>
 
           {/* Quantity Controls */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
             <span className="text-xs sm:text-sm font-medium text-gray-700">Quantity:</span>
-            <div className="flex items-center border border-gray-300 rounded-md sm:rounded-lg w-fit">
+            <div className="flex items-center border border-gray-300 dark:border-white/15 rounded-md sm:rounded-lg w-fit">
               <button
                 className="p-1.5 sm:p-2 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 onClick={onDecrease}
@@ -139,8 +154,8 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
         {/* Price and Remove - Mobile Layout */}
         <div className="flex flex-col items-end gap-2 sm:hidden shrink-0">
           <div className="text-right">
-            <p className="text-xs text-gray-600">Total</p>
-            <p className="text-sm font-bold text-gray-900">
+            <p className="text-xs text-gray-600 dark:text-gray-400">Total</p>
+            <p className="text-sm font-bold text-gray-900 dark:text-white">
               ৳{(price * quantity).toFixed(2)}
             </p>
           </div>
@@ -158,8 +173,8 @@ const CartItem = ({ item, removeItem, updateQuantity }) => {
         {/* Price and Remove - Desktop Layout */}
         <div className="hidden sm:flex flex-col items-end gap-3 sm:gap-4 shrink-0">
           <div className="text-right">
-            <p className="text-xs sm:text-sm text-gray-600">Total</p>
-            <p className="text-lg sm:text-xl font-bold text-gray-900">
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Total</p>
+            <p className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">
               ৳{(price * quantity).toFixed(2)}
             </p>
           </div>

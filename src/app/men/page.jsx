@@ -46,7 +46,7 @@ const MenPage = () => {
   );
 
   return (
-    <section className="w-full px-4 md:px-0 py-8 lg:py-10 min-h-[70svh]">
+    <section className="w-full px-3 sm:px-4 md:px-0 py-7 lg:py-10 min-h-[70svh]">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
@@ -56,7 +56,7 @@ const MenPage = () => {
                 Category
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-[-0.02em]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-[-0.02em]">
               Men Wear{" "}
               <span className="bg-gradient-to-r from-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
                 Collection
@@ -64,7 +64,7 @@ const MenPage = () => {
             </h1>
           </div>
           {!loading && (
-            <p className="text-xs sm:text-sm font-semibold text-gray-500">
+            <p className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400">
               {filteredProducts.length} items
             </p>
           )}
@@ -73,29 +73,32 @@ const MenPage = () => {
         <div className="relative max-w-md mb-6">
           <FiSearch className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
+            id="men-search"
+            name="search"
             type="text"
+            autoComplete="off"
             value={searchTerm}
             placeholder="Search men's products..."
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 text-sm font-medium bg-white border border-gray-200 rounded-xl focus:border-[#EF7426] focus:ring-3 focus:ring-orange-500/15 outline-none transition-all placeholder:text-gray-400"
+            className="w-full h-10 pl-10 pr-4 text-sm font-medium bg-white dark:bg-[#14161B] text-gray-900 dark:text-white border border-gray-200 dark:border-white/10 rounded-xl focus:border-[#EF7426] focus:ring-3 focus:ring-orange-500/15 outline-none transition-all placeholder:text-gray-400"
           />
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
             {[...Array(8)].map((_, index) => (
               <ProductSkeleton key={index} />
             ))}
           </div>
         ) : filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product._id} product={product} />
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
+            {filteredProducts.map((product, index) => (
+              <ProductCard key={product._id} product={product} eager={index < 4} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-16 bg-white rounded-2xl border border-gray-200/80">
-            <h3 className="text-lg font-bold text-gray-900 mb-1">
+          <div className="text-center py-16 bg-white dark:bg-[#14161B] rounded-2xl border border-gray-200/80 dark:border-white/10">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
               No men&apos;s products found
             </h3>
             <p className="text-sm text-gray-500">

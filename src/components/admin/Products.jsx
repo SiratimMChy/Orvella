@@ -13,8 +13,15 @@ import {
 } from 'react-icons/hi2';
 import { FiPackage, FiDollarSign, FiTag, FiImage, FiX } from 'react-icons/fi';
 import Swal from 'sweetalert2';
+import {
+  createProduct,
+  deleteProduct,
+  updateProduct,
+} from '@/actions/server/Product';
+import OrvellaSelect from '@/components/ui/OrvellaSelect';
 
 const AdminProducts = ({ products = [] }) => {
+  const [productList, setProductList] = useState(products);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [showProductModal, setShowProductModal] = useState(false);
   const [showAddProduct, setShowAddProduct] = useState(false);
@@ -31,6 +38,8 @@ const AdminProducts = ({ products = [] }) => {
     description: '',
     image: '',
     stock: '',
+    sizes: '',
+    colors: '',
     featured: false
   });
 
@@ -45,6 +54,7 @@ const AdminProducts = ({ products = [] }) => {
   };
 
   const handleAddProduct = () => {
+    setSelectedProduct(null);
     setProductForm({
       title: '',
       price: '',
@@ -53,6 +63,8 @@ const AdminProducts = ({ products = [] }) => {
       description: '',
       image: '',
       stock: '',
+      sizes: '',
+      colors: '',
       featured: false
     });
     setShowAddProduct(true);
@@ -67,6 +79,8 @@ const AdminProducts = ({ products = [] }) => {
       description: product.description || '',
       image: product.image || '',
       stock: product.stock || '',
+      sizes: Array.isArray(product.sizes) ? product.sizes.join(', ') : (product.sizes || ''),
+      colors: Array.isArray(product.colors) ? product.colors.join(', ') : (product.colors || ''),
       featured: product.featured || false
     });
     setSelectedProduct(product);
@@ -84,6 +98,8 @@ const AdminProducts = ({ products = [] }) => {
       description: '',
       image: '',
       stock: '',
+      sizes: '',
+      colors: '',
       featured: false
     });
   };
@@ -103,21 +119,22 @@ const AdminProducts = ({ products = [] }) => {
     if (result.isConfirmed) {
       setIsLoading(true);
       try {
-        // Here you would call your API to delete the product
-        // const response = await deleteProduct(productId);
-        
+        const response = await deleteProduct(productId);
+        if (!response?.success) {
+          throw new Error(response?.message || 'Failed to delete product.');
+        }
+
+        setProductList((prev) => prev.filter((item) => item._id !== productId));
         Swal.fire({
           title: 'Product Deleted!',
-          text: 'The product has been successfully deleted.',
+          text: response.message || 'The product has been successfully deleted.',
           icon: 'success',
           confirmButtonColor: '#EF7426'
-        }).then(() => {
-          window.location.reload();
         });
       } catch (error) {
         Swal.fire({
           title: 'Error',
-          text: 'Failed to delete the product.',
+          text: error?.message || 'Failed to delete the product.',
           icon: 'error',
           confirmButtonColor: '#EF7426'
         });
@@ -132,24 +149,44 @@ const AdminProducts = ({ products = [] }) => {
     setIsLoading(true);
 
     try {
-      // Here you would call your API to add/update the product
-      // const response = selectedProduct 
-      //   ? await updateProduct(selectedProduct._id, productForm)
-      //   : await addProduct(productForm);
-      
+      const response = selectedProduct
+        ? await updateProduct(selectedProduct._id, productForm)
+        : await createProduct(productForm);
+
+      if (!response?.success) {
+        throw new Error(
+          response?.message ||
+            `Failed to ${selectedProduct ? 'update' : 'add'} the product.`
+        );
+      }
+
+      if (selectedProduct) {
+        setProductList((prev) =>
+          prev.map((item) =>
+            item._id === selectedProduct._id
+              ? { ...item, ...response.product }
+              : item
+          )
+        );
+      } else if (response.product) {
+        setProductList((prev) => [response.product, ...prev]);
+      }
+
       Swal.fire({
         title: selectedProduct ? 'Product Updated!' : 'Product Added!',
-        text: `The product has been successfully ${selectedProduct ? 'updated' : 'added'}.`,
+        text:
+          response.message ||
+          `The product has been successfully ${selectedProduct ? 'updated' : 'added'}.`,
         icon: 'success',
         confirmButtonColor: '#EF7426'
-      }).then(() => {
-        closeAddProduct();
-        window.location.reload();
       });
+      closeAddProduct();
     } catch (error) {
       Swal.fire({
         title: 'Error',
-        text: `Failed to ${selectedProduct ? 'update' : 'add'} the product.`,
+        text:
+          error?.message ||
+          `Failed to ${selectedProduct ? 'update' : 'add'} the product.`,
         icon: 'error',
         confirmButtonColor: '#EF7426'
       });
@@ -167,7 +204,7 @@ const AdminProducts = ({ products = [] }) => {
   };
 
   // Filter products based on search term and category
-  const filteredProducts = products.filter(product => {
+  const filteredProducts = productList.filter(product => {
     const matchesSearch = searchTerm === '' || 
       product.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.category?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -176,7 +213,7 @@ const AdminProducts = ({ products = [] }) => {
   });
 
   // Get unique categories
-  const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+  const categories = [...new Set(productList.map(p => p.category).filter(Boolean))];
 
   const calculateDiscountedPrice = (price, discount) => {
     return price - (price * discount / 100);
@@ -187,8 +224,8 @@ const AdminProducts = ({ products = [] }) => {
       {/* Header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Product Management</h1>
-          <p className="text-gray-600">Manage your product catalog</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Product Management</h1>
+          <p className="text-gray-600 dark:text-gray-400">Manage your product catalog</p>
         </div>
         <button
           onClick={handleAddProduct}
@@ -204,26 +241,30 @@ const AdminProducts = ({ products = [] }) => {
         <div className="flex-1 relative">
           <HiOutlineMagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
+            id="admin-products-search"
+            name="search"
             type="text"
+            autoComplete="off"
             placeholder="Search products..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
+            className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#1C1F26] text-gray-900 dark:text-white placeholder:text-gray-400 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
           />
         </div>
-        <div>
-          <select
+        <div className="sm:w-52">
+          <OrvellaSelect
             value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
-          >
-            <option value="all">All Categories</option>
-            {categories.map(category => (
-              <option key={category} value={category}>
-                {category.charAt(0).toUpperCase() + category.slice(1)}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setFilterCategory(val)}
+            ariaLabel="Filter by category"
+            align="right"
+            options={[
+              { value: 'all', label: 'All Categories' },
+              ...categories.map((category) => ({
+                value: category,
+                label: category.charAt(0).toUpperCase() + category.slice(1),
+              })),
+            ]}
+          />
         </div>
       </div>
 
@@ -234,7 +275,7 @@ const AdminProducts = ({ products = [] }) => {
             <FiPackage className="w-8 h-8 text-blue-600" />
             <div className="ml-3">
               <p className="text-sm font-medium text-blue-600">Total Products</p>
-              <p className="text-2xl font-bold text-blue-900">{products.length}</p>
+              <p className="text-2xl font-bold text-blue-900">{productList.length}</p>
             </div>
           </div>
         </div>
@@ -244,7 +285,7 @@ const AdminProducts = ({ products = [] }) => {
             <div className="ml-3">
               <p className="text-sm font-medium text-green-600">Avg. Price</p>
               <p className="text-2xl font-bold text-green-900">
-                ৳{products.length > 0 ? Math.round(products.reduce((sum, p) => sum + (p.price || 0), 0) / products.length) : 0}
+                ৳{productList.length > 0 ? Math.round(productList.reduce((sum, p) => sum + (Number(p.price) || 0), 0) / productList.length) : 0}
               </p>
             </div>
           </div>
@@ -264,7 +305,7 @@ const AdminProducts = ({ products = [] }) => {
             <div className="ml-3">
               <p className="text-sm font-medium text-orange-600">Featured</p>
               <p className="text-2xl font-bold text-orange-900">
-                {products.filter(p => p.featured).length}
+                {productList.filter(p => p.featured).length}
               </p>
             </div>
           </div>
@@ -275,19 +316,20 @@ const AdminProducts = ({ products = [] }) => {
       {filteredProducts.length === 0 ? (
         <div className="text-center py-12">
           <FiPackage className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
-          <p className="text-gray-500">No products match your current filters.</p>
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No products found</h3>
+          <p className="text-gray-500 dark:text-gray-400">No products match your current filters.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredProducts.map((product) => (
-            <div key={product._id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+            <div key={product._id} className="bg-white dark:bg-[#14161B] rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
               <div className="relative h-48">
                 {product.image ? (
                   <Image
                     src={product.image}
                     alt={product.title}
                     fill
+                    unoptimized={/^https?:\/\//i.test(product.image || "")}
                     className="object-cover"
                   />
                 ) : (
@@ -308,8 +350,8 @@ const AdminProducts = ({ products = [] }) => {
               </div>
               
               <div className="p-4">
-                <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">{product.title}</h3>
-                <p className="text-sm text-gray-600 mb-2">{product.category}</p>
+                <h3 className="font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">{product.title}</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{product.category}</p>
                 
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
@@ -318,21 +360,21 @@ const AdminProducts = ({ products = [] }) => {
                         <span className="text-lg font-bold text-green-600">
                           ৳{calculateDiscountedPrice(product.price, product.discount).toFixed(0)}
                         </span>
-                        <span className="text-sm text-gray-500 line-through">
+                        <span className="text-sm text-gray-500 dark:text-gray-400 line-through">
                           ৳{product.price}
                         </span>
                       </>
                     ) : (
-                      <span className="text-lg font-bold text-gray-900">৳{product.price}</span>
+                      <span className="text-lg font-bold text-gray-900 dark:text-white">৳{product.price}</span>
                     )}
                   </div>
-                  <span className="text-sm text-gray-500">Stock: {product.stock || 0}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">Stock: {product.stock || 0}</span>
                 </div>
                 
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleViewProduct(product)}
-                    className="flex-1 flex items-center justify-center gap-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded text-sm font-medium transition-colors"
+                    className="flex-1 flex items-center justify-center gap-1 bg-gray-100 hover:bg-gray-200 text-gray-700 dark:text-gray-300 px-3 py-2 rounded text-sm font-medium transition-colors"
                   >
                     <HiOutlineEye className="w-4 h-4" />
                     View
@@ -360,10 +402,10 @@ const AdminProducts = ({ products = [] }) => {
       {/* Add/Edit Product Modal */}
       {showAddProduct && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 rounded-t-2xl">
+          <div className="bg-white dark:bg-[#14161B] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white dark:bg-[#14161B] border-b border-gray-200 dark:border-white/10 px-6 py-4 rounded-t-2xl">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-900">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                   {selectedProduct ? 'Edit Product' : 'Add New Product'}
                 </h2>
                 <button
@@ -378,43 +420,45 @@ const AdminProducts = ({ products = [] }) => {
             <form onSubmit={handleSubmitProduct} className="p-6 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Product Title *
                   </label>
                   <input
+                    id="admin-product-title"
                     type="text"
                     name="title"
                     value={productForm.title}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-[#EF7426] outline-none dark:bg-[#1C1F26] dark:text-white"
                     placeholder="Enter product title"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Category *
                   </label>
-                  <select
-                    name="category"
+                  <OrvellaSelect
                     value={productForm.category}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    <option value="">Select Category</option>
-                    <option value="men">Men</option>
-                    <option value="women">Women</option>
-                    <option value="kids">Kids</option>
-                  </select>
+                    placeholder="Select Category"
+                    onChange={(val) =>
+                      setProductForm((prev) => ({ ...prev, category: val }))
+                    }
+                    options={[
+                      { value: 'Men Wear', label: 'Men Wear' },
+                      { value: 'Ladies Wear', label: 'Ladies Wear' },
+                      { value: 'Kids Wear', label: 'Kids Wear' },
+                    ]}
+                  />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Price (৳) *
                   </label>
                   <input
+                    id="admin-product-price"
                     type="number"
                     name="price"
                     value={productForm.price}
@@ -422,85 +466,122 @@ const AdminProducts = ({ products = [] }) => {
                     required
                     min="0"
                     step="0.01"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-[#EF7426] outline-none dark:bg-[#1C1F26] dark:text-white"
                     placeholder="0.00"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Discount (%)
                   </label>
                   <input
+                    id="admin-product-discount"
                     type="number"
                     name="discount"
                     value={productForm.discount}
                     onChange={handleInputChange}
                     min="0"
                     max="100"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-[#EF7426] outline-none dark:bg-[#1C1F26] dark:text-white"
                     placeholder="0"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Stock Quantity
                   </label>
                   <input
+                    id="admin-product-stock"
                     type="number"
                     name="stock"
                     value={productForm.stock}
                     onChange={handleInputChange}
                     min="0"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-[#EF7426] outline-none dark:bg-[#1C1F26] dark:text-white"
                     placeholder="0"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Image URL
                   </label>
                   <input
+                    id="admin-product-image"
                     type="url"
                     name="image"
                     value={productForm.image}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-[#EF7426] outline-none dark:bg-[#1C1F26] dark:text-white"
                     placeholder="https://example.com/image.jpg"
                   />
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Sizes (comma-separated)
+                  </label>
+                  <input
+                    id="admin-product-sizes"
+                    type="text"
+                    name="sizes"
+                    value={productForm.sizes}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-[#EF7426] outline-none dark:bg-[#1C1F26] dark:text-white"
+                    placeholder="S, M, L, XL"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Colors (comma-separated)
+                  </label>
+                  <input
+                    id="admin-product-colors"
+                    type="text"
+                    name="colors"
+                    value={productForm.colors}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-[#EF7426] outline-none dark:bg-[#1C1F26] dark:text-white"
+                    placeholder="Black, White, Navy"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Description
                 </label>
                 <textarea
+                  id="admin-product-description"
                   name="description"
                   value={productForm.description}
                   onChange={handleInputChange}
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-[#EF7426] outline-none dark:bg-[#1C1F26] dark:text-white"
                   placeholder="Enter product description"
                 />
               </div>
 
               <div className="flex items-center">
                 <input
+                  id="admin-product-featured"
                   type="checkbox"
                   name="featured"
                   checked={productForm.featured}
                   onChange={handleInputChange}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 accent-[#EF7426] border-gray-300 dark:border-white/15 rounded focus:ring-[#EF7426]"
                 />
-                <label className="ml-2 text-sm font-medium text-gray-700">
+                <label className="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
                   Featured Product
                 </label>
               </div>
 
-              <div className="flex items-center gap-4 pt-6 border-t border-gray-200">
+              <div className="flex items-center gap-4 pt-6 border-t border-gray-200 dark:border-white/10">
                 <button
                   type="submit"
                   disabled={isLoading}
@@ -524,10 +605,10 @@ const AdminProducts = ({ products = [] }) => {
       {/* Product Details Modal */}
       {showProductModal && selectedProduct && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 rounded-t-2xl">
+          <div className="bg-white dark:bg-[#14161B] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white dark:bg-[#14161B] border-b border-gray-200 dark:border-white/10 px-6 py-4 rounded-t-2xl">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-900">Product Details</h2>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Product Details</h2>
                 <button
                   onClick={closeProductModal}
                   className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
@@ -546,6 +627,7 @@ const AdminProducts = ({ products = [] }) => {
                         src={selectedProduct.image}
                         alt={selectedProduct.title}
                         fill
+                        unoptimized={/^https?:\/\//i.test(selectedProduct.image || "")}
                         className="object-cover"
                       />
                     </div>
@@ -558,8 +640,8 @@ const AdminProducts = ({ products = [] }) => {
 
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900">{selectedProduct.title}</h3>
-                    <p className="text-gray-600">{selectedProduct.category}</p>
+                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{selectedProduct.title}</h3>
+                    <p className="text-gray-600 dark:text-gray-400">{selectedProduct.category}</p>
                   </div>
 
                   <div className="flex items-center gap-4">
@@ -568,7 +650,7 @@ const AdminProducts = ({ products = [] }) => {
                         <span className="text-2xl font-bold text-green-600">
                           ৳{calculateDiscountedPrice(selectedProduct.price, selectedProduct.discount).toFixed(0)}
                         </span>
-                        <span className="text-lg text-gray-500 line-through">
+                        <span className="text-lg text-gray-500 dark:text-gray-400 line-through">
                           ৳{selectedProduct.price}
                         </span>
                         <span className="bg-red-100 text-red-800 px-2 py-1 rounded text-sm font-medium">
@@ -576,7 +658,7 @@ const AdminProducts = ({ products = [] }) => {
                         </span>
                       </>
                     ) : (
-                      <span className="text-2xl font-bold text-gray-900">৳{selectedProduct.price}</span>
+                      <span className="text-2xl font-bold text-gray-900 dark:text-white">৳{selectedProduct.price}</span>
                     )}
                   </div>
 
@@ -588,8 +670,8 @@ const AdminProducts = ({ products = [] }) => {
 
                   {selectedProduct.description && (
                     <div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Description</h4>
-                      <p className="text-gray-600">{selectedProduct.description}</p>
+                      <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Description</h4>
+                      <p className="text-gray-600 dark:text-gray-400">{selectedProduct.description}</p>
                     </div>
                   )}
                 </div>

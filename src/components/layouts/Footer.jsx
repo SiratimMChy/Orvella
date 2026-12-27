@@ -49,7 +49,7 @@ const Footer = () => {
       {/* Thin Orange Gradient Accent Line */}
       <div className="h-[2.5px] w-full bg-gradient-to-r from-[#F97316] via-[#EF7426] to-[#EA580C]" />
 
-      <div className="w-full md:w-11/12 max-w-7xl mx-auto px-4 md:px-0">
+      <div className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0">
         {/* Compact Main Row */}
         <div className="py-8 lg:py-9 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-7 lg:gap-6">
           {/* Brand */}
@@ -159,7 +159,10 @@ const Footer = () => {
                 className="flex items-center gap-2 pt-0.5 max-w-xs"
               >
                 <input
+                  id="footer-newsletter-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

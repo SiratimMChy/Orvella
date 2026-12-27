@@ -10,6 +10,8 @@ import Swal from "sweetalert2";
 const CartButton = ({
   product,
   quantity = 1,
+  selectedColor = "",
+  selectedSize = "",
   disabled = false,
   className = "",
 }) => {
@@ -24,13 +26,25 @@ const CartButton = ({
     setIsLoading(true);
 
     if (isLogin) {
-      const result = await handleCart(product._id, quantity);
+      const result = await handleCart(product._id, quantity, {
+        color: selectedColor,
+        size: selectedSize,
+      });
 
       if (result.success) {
         window.dispatchEvent(new Event("orvella:cart-updated"));
+        const variantNote = [
+          selectedColor ? `Color: ${selectedColor}` : "",
+          selectedSize ? `Size: ${selectedSize}` : "",
+        ]
+          .filter(Boolean)
+          .join(" • ");
+
         const swalResult = await Swal.fire({
           title: "Added to Cart!",
-          text: `${product.title} has been added to your cart.`,
+          text: variantNote
+            ? `${product.title} (${variantNote}) has been added to your cart.`
+            : `${product.title} has been added to your cart.`,
           icon: "success",
           showCancelButton: true,
           confirmButtonColor: "#EF7426",
@@ -76,7 +90,7 @@ const CartButton = ({
       type="button"
       disabled={isLoading || disabled}
       onClick={handleAdd2Cart}
-      className={`w-full h-8 sm:h-9 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 ${
+      className={`w-full h-8 sm:h-9 px-2 sm:px-3 rounded-lg font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 ${
         disabled
           ? "bg-gray-200 text-gray-500"
           : "bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white shadow-sm shadow-orange-500/20 hover:shadow-md hover:shadow-orange-500/30"

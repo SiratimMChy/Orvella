@@ -4,6 +4,10 @@ import GoogleProvider from "next-auth/providers/google";
 import { collections, dbConnect } from "./dbConnect";
 
 export const authOptions = {
+  pages: {
+    signIn: "/login",
+    error: "/login",
+  },
   providers: [
     CredentialsProvider({
       name: "Credentials",
@@ -26,53 +30,78 @@ export const authOptions = {
     // ...add more providers here
   ],
   callbacks: {
-    async signIn({ user, account, profile, email, credentials }) {
-      const isExist = await dbConnect(collections.USERS).findOne({
-        email: user.email.toLowerCase(),
+    async signIn({ user, account, profile }) {
+      if (!user?.email) {
+        return false;
+      }
+
+      const normalizedEmail = user.email.toLowerCase();
+      const usersCollection = dbConnect(collections.USERS);
+      const isExist = await usersCollection.findOne({
+        email: normalizedEmail,
       });
 
       if (isExist) {
         if (isExist.provider !== account?.provider) {
-          return false;
+          // Allow linking Google sign-in to an existing email/password account
+          // only when Google confirms the email address is verified.
+          if (
+            account?.provider === "google" &&
+            profile?.email_verified === true
+          ) {
+            const updates = {
+              $addToSet: {
+                providers: { $each: [isExist.provider, "google"].filter(Boolean) },
+              },
+            };
+            if (!isExist.image && user.image) {
+              updates.$set = { image: user.image };
+            }
+            await usersCollection.updateOne({ _id: isExist._id }, updates);
+            return true;
+          }
+          return "/provider-mismatch";
         }
         return true;
       }
 
       const newUser = {
         provider: account?.provider,
-        email: user.email.toLowerCase(),
+        providers: [account?.provider].filter(Boolean),
+        email: normalizedEmail,
         name: user.name,
         image: user.image,
         role: "user",
       };
-      
-      const result = await dbConnect(collections.USERS).insertOne(newUser);
+
+      const result = await usersCollection.insertOne(newUser);
       return result.acknowledged;
     },
     async redirect({ url, baseUrl }) {
-      if (url === "/provider-mismatch") {
-        return `${baseUrl}/provider-mismatch`;
+      if (url.startsWith("/")) {
+        return `${baseUrl}${url}`;
       }
       return url.startsWith(baseUrl) ? url : baseUrl;
     },
-    async session({ session, token, user }) {
+    async session({ session, token }) {
       if (token) {
         session.user.role = token?.role;
         session.user.email = token?.email;
       }
       return session;
     },
-    async jwt({ token, user, account, profile, isNewUser }) {
+    async jwt({ token, user, account }) {
       if (user) {
-        if (account.provider == "google") {
+        if (account?.provider === "google" && user.email) {
+          const normalizedEmail = user.email.toLowerCase();
           const dbUser = await dbConnect(collections.USERS).findOne({
-            email: user.email,
+            email: normalizedEmail,
           });
-          token.role = dbUser?.role;
-          token.email = dbUser?.email;
+          token.role = dbUser?.role || "user";
+          token.email = dbUser?.email || normalizedEmail;
         } else {
-          token.role = user?.role;
-          token.email = user?.email;
+          token.role = user?.role || "user";
+          token.email = user?.email?.toLowerCase();
         }
       }
       return token;

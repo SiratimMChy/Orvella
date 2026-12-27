@@ -1,21 +1,13 @@
 import nodemailer from "nodemailer";
 
-export const sendEmail = async ({ to, subject, html }) => {
+export const sendEmail = async ({ to, subject, html, attachments = [] }) => {
   try {
-    console.log('📧 Starting email send process...');
-    console.log('📧 To:', to);
-    console.log('📧 Subject:', subject);
-    
-    // Validate required environment variables
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.error('❌ Email configuration missing');
-      throw new Error('Email configuration missing: EMAIL_USER and EMAIL_PASS are required');
+      throw new Error(
+        "Email configuration missing: EMAIL_USER and EMAIL_PASS are required"
+      );
     }
 
-    console.log('✅ Email credentials available');
-    console.log('📧 Using email:', process.env.EMAIL_USER);
-
-    // Create transporter with explicit Gmail SMTP settings
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 587,
@@ -24,50 +16,44 @@ export const sendEmail = async ({ to, subject, html }) => {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
-      tls: {
-        rejectUnauthorized: false,
-      },
     });
 
-    console.log('🔌 Testing SMTP connection...');
-    
-    // Verify transporter configuration
-    await transporter.verify();
-    console.log('✅ SMTP connection verified');
-
-    console.log('📤 Sending email...');
-    
-    // Send email
-    const info = await transporter.sendMail({
+    const mailOptions = {
       from: `"Orvella" <${process.env.EMAIL_USER}>`,
       to,
       subject,
       html,
-    });
-
-    console.log('✅ Email sent successfully!');
-    console.log('📧 Message ID:', info.messageId);
-    console.log('📧 Response:', info.response);
-
-    return { 
-      success: true, 
-      messageId: info.messageId,
-      response: info.response,
-      to: to,
-      subject: subject
     };
 
+    if (Array.isArray(attachments) && attachments.length > 0) {
+      mailOptions.attachments = attachments;
+    }
+
+    const info = await transporter.sendMail(mailOptions);
+
+    return {
+      success: true,
+      messageId: info.messageId,
+      response: info.response,
+      to,
+      subject,
+    };
   } catch (error) {
-    console.error('❌ Email Error:', error.message);
-    
-    return { 
-      success: false, 
+    console.error("Email Error:", error.message);
+    return {
+      success: false,
       error: error.message,
     };
   }
 };
 
-export const sendInvoiceEmail = async ({ to, userName, orderItems, totalPrice, orderId }) => {
+export const sendInvoiceEmail = async ({
+  to,
+  userName,
+  orderItems,
+  totalPrice,
+  orderId,
+}) => {
   try {
     const itemsHTML = orderItems
       .map(
@@ -86,11 +72,11 @@ export const sendInvoiceEmail = async ({ to, userName, orderItems, totalPrice, o
       <h2>Order Confirmation - Orvella</h2>
       <p>Dear ${userName},</p>
       <p>Thank you for your order!</p>
-      
+
       <h3>Order Details</h3>
       <p><strong>Order ID:</strong> ${orderId}</p>
       <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-      
+
       <table style="width: 100%; border-collapse: collapse;">
         <thead>
           <tr style="background-color: #f2f2f2;">
@@ -102,20 +88,18 @@ export const sendInvoiceEmail = async ({ to, userName, orderItems, totalPrice, o
         </thead>
         <tbody>${itemsHTML}</tbody>
       </table>
-      
+
       <h3 style="text-align: right; margin-top: 20px;">Total: ৳${totalPrice}</h3>
       <p>Thank you for shopping with Orvella!</p>
     `;
 
-    const result = await sendEmail({
+    return await sendEmail({
       to,
       subject: `Order Invoice #${orderId} - Orvella`,
       html,
     });
-
-    return result;
   } catch (error) {
-    console.error('Invoice Email Error:', error.message);
+    console.error("Invoice Email Error:", error.message);
     return { success: false, error: error.message };
   }
 };

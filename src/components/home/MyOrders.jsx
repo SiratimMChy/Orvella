@@ -58,7 +58,9 @@ const MyOrders = ({ orders: initialOrders }) => {
               price: item.price || 0,
               image: item.image || '',
               username: item.username || '',
-              email: item.email || ''
+              email: item.email || '',
+              selectedColor: item.selectedColor || '',
+              selectedSize: item.selectedSize || '',
             })),
           }));
 
@@ -292,10 +294,10 @@ const MyOrders = ({ orders: initialOrders }) => {
           <HiOutlineShoppingBag className="w-12 h-12 text-gray-400" />
         </div>
         
-        <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
           No Orders Yet
         </h2>
-        <p className="text-gray-600 max-w-md mx-auto mb-6">
+        <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto mb-6">
           You haven&apos;t placed any orders yet. Start shopping to see your order history here!
         </p>
         
@@ -317,7 +319,7 @@ const MyOrders = ({ orders: initialOrders }) => {
         {orders.map((order) => (
           <div
             key={order._id}
-            className="border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow"
+            className="border border-gray-200 dark:border-white/10 rounded-xl p-6 hover:shadow-md transition-shadow"
           >
             {/* Order Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
@@ -326,10 +328,10 @@ const MyOrders = ({ orders: initialOrders }) => {
                   <HiOutlineShoppingBag className="w-6 h-6 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">
                     Order #{order._id.slice(-8).toUpperCase()}
                   </h3>
-                  <p className="text-sm text-gray-600 flex items-center gap-1">
+                  <p className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1">
                     <HiOutlineCalendarDays className="w-4 h-4" />
                     {formatDate(order.createdAt)}
                   </p>
@@ -385,19 +387,19 @@ const MyOrders = ({ orders: initialOrders }) => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div className="flex items-center gap-2">
                 <FiPackage className="w-4 h-4 text-gray-400" />
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-gray-600 dark:text-gray-400">
                   {order.items.length} {order.items.length === 1 ? 'item' : 'items'}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <HiOutlineCurrencyDollar className="w-4 h-4 text-gray-400" />
-                <span className="text-sm font-semibold text-gray-900">
+                <span className="text-sm font-semibold text-gray-900 dark:text-white">
                   ৳{order.totalPrice}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <HiOutlineMapPin className="w-4 h-4 text-gray-400" />
-                <span className="text-sm text-gray-600 truncate">
+                <span className="text-sm text-gray-600 dark:text-gray-400 truncate">
                   {order.address || 'Address not provided'}
                 </span>
               </div>
@@ -406,29 +408,30 @@ const MyOrders = ({ orders: initialOrders }) => {
             {/* Order Items Preview */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2">
               {order.items.slice(0, 3).map((item, index) => (
-                <div key={index} className="flex-shrink-0 flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+                <div key={index} className="flex-shrink-0 flex items-center gap-2 bg-gray-50 dark:bg-white/[0.04] rounded-lg p-2">
                   {item.image && (
                     <div className="w-8 h-8 relative rounded overflow-hidden">
                       <Image
                         src={item.image}
                         alt={item.title}
                         fill
+                        unoptimized={/^https?:\/\//i.test(item.image || "")}
                         className="object-cover"
                       />
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-gray-900 truncate max-w-24">
+                    <p className="text-xs font-medium text-gray-900 dark:text-white truncate max-w-24">
                       {item.title}
                     </p>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
                       Qty: {item.quantity}
                     </p>
                   </div>
                 </div>
               ))}
               {order.items.length > 3 && (
-                <div className="flex-shrink-0 text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">
+                <div className="flex-shrink-0 text-xs text-gray-500 bg-gray-50 dark:bg-white/[0.04] rounded-lg px-3 py-2">
                   +{order.items.length - 3} more
                 </div>
               )}
@@ -440,15 +443,15 @@ const MyOrders = ({ orders: initialOrders }) => {
       {/* Order Details Modal */}
       {showOrderDetails && selectedOrder && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-[#14161B] rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 rounded-t-2xl">
+            <div className="sticky top-0 bg-white dark:bg-[#14161B] border-b border-gray-200 dark:border-white/10 px-6 py-4 rounded-t-2xl">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900">
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                     Order Details
                   </h2>
-                  <p className="text-gray-600">
+                  <p className="text-gray-600 dark:text-gray-400">
                     Order #{selectedOrder._id.slice(-8).toUpperCase()}
                   </p>
                 </div>
@@ -467,7 +470,7 @@ const MyOrders = ({ orders: initialOrders }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Order Status</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Order Status</h3>
                     <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border ${getStatusColor(selectedOrder.status)}`}>
                       {getStatusIcon(selectedOrder.status)}
                       {capitalizeStatus(selectedOrder.status)}
@@ -475,8 +478,8 @@ const MyOrders = ({ orders: initialOrders }) => {
                   </div>
                   
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Order Date</h3>
-                    <p className="text-gray-600 flex items-center gap-2">
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Order Date</h3>
+                    <p className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
                       <HiOutlineCalendarDays className="w-4 h-4" />
                       {formatDate(selectedOrder.createdAt)}
                     </p>
@@ -485,15 +488,15 @@ const MyOrders = ({ orders: initialOrders }) => {
 
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Contact Information</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Contact Information</h3>
                     <div className="space-y-2">
                       {selectedOrder.phone && (
-                        <p className="text-gray-600 flex items-center gap-2">
+                        <p className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
                           <HiOutlinePhone className="w-4 h-4" />
                           {selectedOrder.phone}
                         </p>
                       )}
-                      <p className="text-gray-600 flex items-center gap-2">
+                      <p className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
                         <HiOutlineMapPin className="w-4 h-4" />
                         {selectedOrder.address || 'Address not provided'}
                       </p>
@@ -505,7 +508,7 @@ const MyOrders = ({ orders: initialOrders }) => {
               {/* Special Instructions */}
               {selectedOrder.specialInstructions && (
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                     <HiOutlineClipboardDocumentList className="w-5 h-5" />
                     Special Instructions
                   </h3>
@@ -519,24 +522,24 @@ const MyOrders = ({ orders: initialOrders }) => {
 
               {/* Order Items */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
                   <FiPackage className="w-5 h-5" />
                   Order Items ({selectedOrder.items.length})
                 </h3>
                 
-                <div className="border border-gray-200 rounded-xl overflow-x-auto">
+                <div className="border border-gray-200 dark:border-white/10 rounded-xl overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-gray-50 dark:bg-white/[0.04]">
                       <tr>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-900">Product</th>
-                        <th className="px-4 py-3 text-center text-sm font-medium text-gray-900">Quantity</th>
-                        <th className="px-4 py-3 text-right text-sm font-medium text-gray-900">Price</th>
-                        <th className="px-4 py-3 text-right text-sm font-medium text-gray-900">Total</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">Product</th>
+                        <th className="px-4 py-3 text-center text-sm font-medium text-gray-900 dark:text-white">Quantity</th>
+                        <th className="px-4 py-3 text-right text-sm font-medium text-gray-900 dark:text-white">Price</th>
+                        <th className="px-4 py-3 text-right text-sm font-medium text-gray-900 dark:text-white">Total</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
                       {selectedOrder.items.map((item, index) => (
-                        <tr key={index} className="hover:bg-gray-50">
+                        <tr key={index} className="hover:bg-gray-50 dark:bg-white/[0.04]">
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-3">
                               {item.image && (
@@ -545,14 +548,25 @@ const MyOrders = ({ orders: initialOrders }) => {
                                     src={item.image}
                                     alt={item.title}
                                     fill
+                                    unoptimized={/^https?:\/\//i.test(item.image || "")}
                                     className="object-cover"
                                   />
                                 </div>
                               )}
                               <div className="min-w-0">
-                                <p className="font-medium text-gray-900 truncate">
+                                <p className="font-medium text-gray-900 dark:text-white truncate">
                                   {item.title}
                                 </p>
+                                {(item.selectedColor || item.selectedSize) && (
+                                  <p className="text-xs font-semibold text-[#EA580C] dark:text-[#FB923C]">
+                                    {[
+                                      item.selectedColor ? `Color: ${item.selectedColor}` : "",
+                                      item.selectedSize ? `Size: ${item.selectedSize}` : "",
+                                    ]
+                                      .filter(Boolean)
+                                      .join(" • ")}
+                                  </p>
+                                )}
                                 <p className="text-sm text-gray-500">
                                   SKU: {item._id.slice(-8).toUpperCase()}
                                 </p>
@@ -564,10 +578,10 @@ const MyOrders = ({ orders: initialOrders }) => {
                               {item.quantity}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-right font-medium text-gray-900">
+                          <td className="px-4 py-4 text-right font-medium text-gray-900 dark:text-white">
                             ৳{item.price}
                           </td>
-                          <td className="px-4 py-4 text-right font-semibold text-gray-900">
+                          <td className="px-4 py-4 text-right font-semibold text-gray-900 dark:text-white">
                             ৳{(item.price * item.quantity).toFixed(2)}
                           </td>
                         </tr>
@@ -581,15 +595,15 @@ const MyOrders = ({ orders: initialOrders }) => {
               <div className="bg-green-50 border border-green-200 rounded-lg p-6">
                 <h3 className="font-semibold text-green-900 mb-4">Order Summary</h3>
                 <div className="space-y-2">
-                  <div className="flex justify-between text-gray-700">
+                  <div className="flex justify-between text-gray-700 dark:text-gray-300">
                     <span>Subtotal</span>
                     <span>৳{selectedOrder.totalPrice}</span>
                   </div>
-                  <div className="flex justify-between text-gray-700">
+                  <div className="flex justify-between text-gray-700 dark:text-gray-300">
                     <span>Shipping</span>
                     <span className="text-green-600 font-medium">Free</span>
                   </div>
-                  <div className="flex justify-between text-gray-700">
+                  <div className="flex justify-between text-gray-700 dark:text-gray-300">
                     <span>Payment Method</span>
                     <span>Cash on Delivery</span>
                   </div>
@@ -603,7 +617,7 @@ const MyOrders = ({ orders: initialOrders }) => {
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-6 pt-6 border-t border-gray-200">
+              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-white/10">
                 <div className="flex justify-center gap-4">
                   {(selectedOrder.status === 'confirmed' || selectedOrder.status === 'pending') && (
                     <>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   FiChevronDown,
+  FiHeart,
   FiLogOut,
   FiPackage,
   FiPlusCircle,
@@ -66,7 +67,7 @@ const AuthButtons = ({ cartCount = 0 }) => {
     return (
       <div
         aria-hidden="true"
-        className="h-9 w-[78px] sm:w-[92px] rounded-full bg-orange-100/70 animate-pulse"
+        className="h-8 w-[60px] sm:h-9 sm:w-[92px] rounded-full bg-orange-100/70 dark:bg-white/10 animate-pulse"
       />
     );
   }
@@ -75,7 +76,7 @@ const AuthButtons = ({ cartCount = 0 }) => {
     return (
       <Link
         href="/login"
-        className="inline-flex items-center justify-center h-9 px-4 sm:px-5 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-[13.5px] font-semibold whitespace-nowrap shadow-sm shadow-orange-500/25 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF7426]/50 focus-visible:ring-offset-2"
+        className="inline-flex items-center justify-center h-8 px-2.5 min-[380px]:px-3.5 sm:h-9 sm:px-5 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-[12px] sm:text-[13.5px] font-semibold whitespace-nowrap shadow-sm shadow-orange-500/25 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF7426]/50 focus-visible:ring-offset-2"
       >
         Sign In
       </Link>
@@ -90,10 +91,10 @@ const AuthButtons = ({ cartCount = 0 }) => {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Account menu"
-        className={`inline-flex items-center gap-2 h-9 pl-1 pr-2 sm:pr-2.5 rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF7426]/40 ${
+        className={`inline-flex items-center gap-1 sm:gap-2 h-8 sm:h-9 pl-0.5 pr-1.5 sm:pl-1 sm:pr-2.5 rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF7426]/40 ${
           open
-            ? "border-[#EF7426]/50 bg-orange-50 text-[#EA580C]"
-            : "border-gray-200 bg-white text-gray-800 hover:border-[#EF7426]/40 hover:bg-orange-50/60"
+            ? "border-[#EF7426]/50 bg-orange-50 text-[#EA580C] dark:bg-orange-500/15 dark:text-[#FB923C]"
+            : "border-gray-200 bg-white text-gray-800 hover:border-[#EF7426]/40 hover:bg-orange-50/60 dark:border-white/15 dark:bg-white/[0.05] dark:text-gray-100 dark:hover:bg-white/[0.1]"
         }`}
       >
         {showImage ? (
@@ -123,10 +124,10 @@ const AuthButtons = ({ cartCount = 0 }) => {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-white border border-gray-200 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.14)] overflow-hidden z-50"
+          className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-white dark:bg-[#14161B] border border-gray-200 dark:border-white/10 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.2)] overflow-hidden z-50"
         >
           {/* User Header */}
-          <div className="px-4 py-3.5 bg-gradient-to-r from-orange-50 to-orange-50/40 border-b border-orange-100">
+          <div className="px-4 py-3.5 bg-gradient-to-r from-orange-50 to-orange-50/40 dark:from-orange-500/15 dark:to-transparent border-b border-orange-100 dark:border-white/10">
             <div className="flex items-center gap-3">
               {showImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -144,7 +145,7 @@ const AuthButtons = ({ cartCount = 0 }) => {
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-[13.5px] font-bold text-gray-900 truncate">
+                  <p className="text-[13.5px] font-bold text-gray-900 dark:text-white truncate">
                     {user?.name || "Orvella Member"}
                   </p>
                   {isAdmin && (
@@ -153,7 +154,7 @@ const AuthButtons = ({ cartCount = 0 }) => {
                     </span>
                   )}
                 </div>
-                <p className="text-[12px] text-gray-500 truncate">
+                <p className="text-[12px] text-gray-500 dark:text-gray-400 truncate">
                   {user?.email}
                 </p>
               </div>
@@ -171,7 +172,7 @@ const AuthButtons = ({ cartCount = 0 }) => {
                   href="/orders"
                   role="menuitem"
                   onClick={closeMenu}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-[#FB923C] transition-colors"
                 >
                   <FiPackage className="w-4 h-4" />
                   Manage Orders
@@ -180,19 +181,19 @@ const AuthButtons = ({ cartCount = 0 }) => {
                   href="/add-product"
                   role="menuitem"
                   onClick={closeMenu}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-[#FB923C] transition-colors"
                 >
                   <FiPlusCircle className="w-4 h-4" />
                   Manage Products
                 </Link>
-                <div className="my-1.5 border-t border-gray-100" />
+                <div className="my-1.5 border-t border-gray-100 dark:border-white/10" />
               </>
             ) : (
               <Link
                 href="/my-orders"
                 role="menuitem"
                 onClick={closeMenu}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-[#FB923C] transition-colors"
               >
                 <FiUser className="w-4 h-4" />
                 My Orders
@@ -200,10 +201,20 @@ const AuthButtons = ({ cartCount = 0 }) => {
             )}
 
             <Link
+              href="/wishlist"
+              role="menuitem"
+              onClick={closeMenu}
+              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-[#FB923C] transition-colors"
+            >
+              <FiHeart className="w-4 h-4" />
+              Wishlist
+            </Link>
+
+            <Link
               href="/cart"
               role="menuitem"
               onClick={closeMenu}
-              className="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] transition-colors"
+              className="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#EA580C] dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-[#FB923C] transition-colors"
             >
               <span className="flex items-center gap-2.5">
                 <FiShoppingBag className="w-4 h-4" />
@@ -218,7 +229,7 @@ const AuthButtons = ({ cartCount = 0 }) => {
           </div>
 
           {/* Logout */}
-          <div className="p-1.5 border-t border-gray-100">
+          <div className="p-1.5 border-t border-gray-100 dark:border-white/10">
             <button
               type="button"
               role="menuitem"
@@ -226,7 +237,7 @@ const AuthButtons = ({ cartCount = 0 }) => {
                 closeMenu();
                 signOut({ callbackUrl: "/" });
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-[#C2410C] hover:bg-orange-50 transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-[#C2410C] dark:text-[#FB923C] hover:bg-orange-50 dark:hover:bg-orange-500/10 transition-colors"
             >
               <FiLogOut className="w-4 h-4" />
               Sign Out

@@ -20,6 +20,7 @@ import {
 import { FiPackage, FiClock, FiCheck, FiX, FiEdit3 } from 'react-icons/fi';
 import Swal from 'sweetalert2';
 import { updateOrderStatus, getOrders } from "@/actions/server/order";
+import OrvellaSelect from "@/components/ui/OrvellaSelect";
 
 const AdminOrders = ({ orders = [] }) => {
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -48,7 +49,7 @@ const AdminOrders = ({ orders = [] }) => {
       case 'cancelled':
         return 'bg-red-100 text-red-800 border-red-200';
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+        return 'bg-gray-100 text-gray-800 border-gray-200 dark:border-white/10';
     }
   };
 
@@ -129,12 +130,12 @@ const AdminOrders = ({ orders = [] }) => {
             window.location.reload();
           }, 1000);
         } else {
-          throw new Error(response.error);
+          throw new Error(response.message || response.error || 'Failed to update order status.');
         }
       } catch (error) {
         Swal.fire({
           title: 'Error',
-          text: 'Failed to update order status.',
+          text: error?.message || 'Failed to update order status.',
           icon: 'error',
           confirmButtonColor: '#EF7426'
         });
@@ -160,34 +161,39 @@ const AdminOrders = ({ orders = [] }) => {
     <div className="p-6">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Order Management</h1>
-        <p className="text-gray-600">Manage and track all customer orders</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Order Management</h1>
+        <p className="text-gray-600 dark:text-gray-400">Manage and track all customer orders</p>
       </div>
 
       {/* Filters */}
       <div className="mb-6 flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
           <input
+            id="admin-orders-search"
+            name="search"
             type="text"
+            autoComplete="off"
             placeholder="Search by Order ID, Customer Name, or Email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
+            className="w-full px-4 py-2 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
           />
         </div>
-        <div>
-          <select
+        <div className="sm:w-48">
+          <OrvellaSelect
             value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-3 focus:ring-orange-500/15 focus:border-[#EF7426] outline-none"
-          >
-            <option value="all">All Status</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="processing">Processing</option>
-            <option value="shipped">Shipped</option>
-            <option value="delivered">Delivered</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+            onChange={(val) => setFilterStatus(val)}
+            ariaLabel="Filter by status"
+            align="right"
+            options={[
+              { value: 'all', label: 'All Status' },
+              { value: 'confirmed', label: 'Confirmed' },
+              { value: 'processing', label: 'Processing' },
+              { value: 'shipped', label: 'Shipped' },
+              { value: 'delivered', label: 'Delivered' },
+              { value: 'cancelled', label: 'Cancelled' },
+            ]}
+          />
         </div>
       </div>
 
@@ -254,44 +260,44 @@ const AdminOrders = ({ orders = [] }) => {
       {filteredOrders.length === 0 ? (
         <div className="text-center py-12">
           <HiOutlineShoppingBag className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No orders found</h3>
-          <p className="text-gray-500">No orders match your current filters.</p>
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No orders found</h3>
+          <p className="text-gray-500 dark:text-gray-400">No orders match your current filters.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        <div className="bg-white dark:bg-[#14161B] rounded-2xl border border-gray-200 dark:border-white/10/80 shadow-xs overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200 dark:divide-white/10">
+            <thead className="bg-gray-50 dark:bg-white/[0.04]">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Order
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Customer
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Items
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Total
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-[#14161B] divide-y divide-gray-200 dark:divide-white/10">
               {filteredOrders.map((order) => (
-                <tr key={order._id} className="hover:bg-gray-50">
+                <tr key={order._id} className="hover:bg-gray-50 dark:bg-white/[0.04]">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div>
-                      <div className="text-sm font-medium text-gray-900">
+                      <div className="text-sm font-medium text-gray-900 dark:text-white">
                         #{order._id.slice(-8).toUpperCase()
                         }
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-gray-500 dark:text-gray-400">
                         {formatDate(order.createdAt)}
                       </div>
                     </div>
@@ -299,25 +305,25 @@ const AdminOrders = ({ orders = [] }) => {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-                        <HiOutlineUser className="w-5 h-5 text-gray-500" />
+                        <HiOutlineUser className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                       </div>
                       <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-gray-900 dark:text-white">
                           {order.userName || 'N/A'}
                         </div>
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
                           {order.userEmail}
                         </div>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
+                    <div className="text-sm text-gray-900 dark:text-white">
                       {order.items?.length || 0} items
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">
+                    <div className="text-sm font-medium text-gray-900 dark:text-white">
                       ৳{order.totalPrice}
                     </div>
                   </td>
@@ -335,18 +341,20 @@ const AdminOrders = ({ orders = [] }) => {
                       >
                         <HiOutlineEye className="w-4 h-4" />
                       </button>
-                      <select
-                        onChange={(e) => handleStatusUpdate(order._id, e.target.value)}
-                        className="text-xs border border-gray-300 rounded px-2 py-1"
-                        defaultValue=""
-                      >
-                        <option value="" disabled>Update Status</option>
-                        {statusOptions.map(status => (
-                          <option key={status} value={status}>
-                            {status.charAt(0).toUpperCase() + status.slice(1)}
-                          </option>
-                        ))}
-                      </select>
+                      <OrvellaSelect
+                        size="sm"
+                        align="right"
+                        value=""
+                        placeholder="Update Status"
+                        onChange={(val) => {
+                          if (val) handleStatusUpdate(order._id, val);
+                        }}
+                        options={statusOptions.map((status) => ({
+                          value: status,
+                          label: status.charAt(0).toUpperCase() + status.slice(1),
+                        }))}
+                        className="w-36"
+                      />
                     </div>
                   </td>
                 </tr>
@@ -359,15 +367,15 @@ const AdminOrders = ({ orders = [] }) => {
       {/* Order Details Modal */}
       {showOrderDetails && selectedOrder && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-[#14161B] rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 rounded-t-2xl">
+            <div className="sticky top-0 bg-white dark:bg-[#14161B] border-b border-gray-200 dark:border-white/10 px-6 py-4 rounded-t-2xl">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900">
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                     Order Details
                   </h2>
-                  <p className="text-gray-600">
+                  <p className="text-gray-600 dark:text-gray-400">
                     Order #{selectedOrder._id.slice(-8).toUpperCase()}
                   </p>
                 </div>
@@ -386,8 +394,8 @@ const AdminOrders = ({ orders = [] }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Customer Information</h3>
-                    <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Customer Information</h3>
+                    <div className="bg-gray-50 dark:bg-white/[0.04] rounded-lg p-4 space-y-2">
                       <p><strong>Name:</strong> {selectedOrder.userName || 'N/A'}</p>
                       <p><strong>Email:</strong> {selectedOrder.userEmail}</p>
                       <p><strong>Phone:</strong> {selectedOrder.phone || 'N/A'}</p>
@@ -398,8 +406,8 @@ const AdminOrders = ({ orders = [] }) => {
 
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Order Information</h3>
-                    <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Order Information</h3>
+                    <div className="bg-gray-50 dark:bg-white/[0.04] rounded-lg p-4 space-y-2">
                       <p><strong>Order Date:</strong> {formatDate(selectedOrder.createdAt)}</p>
                       <p><strong>Status:</strong> 
                         <span className={`ml-2 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(selectedOrder.status)}`}>
@@ -416,18 +424,18 @@ const AdminOrders = ({ orders = [] }) => {
 
               {/* Order Items */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-4">Order Items ({selectedOrder.items?.length || 0})</h3>
-                <div className="border border-gray-200 rounded-xl overflow-x-auto">
+                <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Order Items ({selectedOrder.items?.length || 0})</h3>
+                <div className="border border-gray-200 dark:border-white/10 rounded-xl overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-gray-50 dark:bg-white/[0.04]">
                       <tr>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-900">Product</th>
-                        <th className="px-4 py-3 text-center text-sm font-medium text-gray-900">Quantity</th>
-                        <th className="px-4 py-3 text-right text-sm font-medium text-gray-900">Price</th>
-                        <th className="px-4 py-3 text-right text-sm font-medium text-gray-900">Total</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">Product</th>
+                        <th className="px-4 py-3 text-center text-sm font-medium text-gray-900 dark:text-white">Quantity</th>
+                        <th className="px-4 py-3 text-right text-sm font-medium text-gray-900 dark:text-white">Price</th>
+                        <th className="px-4 py-3 text-right text-sm font-medium text-gray-900 dark:text-white">Total</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody className="divide-y divide-gray-200 dark:divide-white/10">
                       {selectedOrder.items?.map((item, index) => (
                         <tr key={index}>
                           <td className="px-4 py-4">
@@ -438,13 +446,24 @@ const AdminOrders = ({ orders = [] }) => {
                                     src={item.image}
                                     alt={item.title}
                                     fill
+                                    unoptimized={/^https?:\/\//i.test(item.image || "")}
                                     className="object-cover"
                                   />
                                 </div>
                               )}
                               <div>
-                                <p className="font-medium text-gray-900">{item.title}</p>
-                                <p className="text-sm text-gray-500">SKU: {item._id?.slice(-8).toUpperCase()}</p>
+                                <p className="font-medium text-gray-900 dark:text-white">{item.title}</p>
+                                {(item.selectedColor || item.selectedSize) && (
+                                  <p className="text-xs font-semibold text-[#EA580C] dark:text-[#FB923C]">
+                                    {[
+                                      item.selectedColor ? `Color: ${item.selectedColor}` : "",
+                                      item.selectedSize ? `Size: ${item.selectedSize}` : "",
+                                    ]
+                                      .filter(Boolean)
+                                      .join(" • ")}
+                                  </p>
+                                )}
+                                <p className="text-sm text-gray-500 dark:text-gray-400">SKU: {item._id?.slice(-8).toUpperCase()}</p>
                               </div>
                             </div>
                           </td>

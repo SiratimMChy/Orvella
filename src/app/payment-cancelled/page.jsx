@@ -18,7 +18,7 @@ function PaymentCancelledContent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50/40 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50/40 dark:from-[#0B0C0F] dark:via-[#0B0C0F] dark:to-[#14161B] flex items-center justify-center p-4">
       <style jsx>{`
         @keyframes fadeInUp {
           from {
@@ -66,15 +66,15 @@ function PaymentCancelledContent() {
       `}</style>
 
       <div className={`max-w-2xl w-full transition-all duration-500 ${isVisible ? 'animate-fadeInUp' : 'opacity-0'}`}>
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <div className="bg-white dark:bg-[#14161B] rounded-3xl shadow-2xl overflow-hidden">
           {/* Cancelled Header */}
           <div className="bg-gradient-to-r from-[#F97316] via-[#EF7426] to-[#EA580C] p-8 relative overflow-hidden">
-            <div className="absolute inset-0 bg-white opacity-10"></div>
+            <div className="absolute inset-0 bg-white dark:bg-[#14161B] opacity-10"></div>
             <div className="relative z-10 text-center">
               <div className="flex justify-center mb-4">
                 <div className="relative animate-scaleIn animate-shake">
-                  <div className="absolute inset-0 bg-white rounded-full blur-2xl opacity-40 animate-pulse"></div>
-                  <div className="relative bg-white rounded-full p-4">
+                  <div className="absolute inset-0 bg-white dark:bg-[#14161B] rounded-full blur-2xl opacity-40 animate-pulse"></div>
+                  <div className="relative bg-white dark:bg-[#14161B] rounded-full p-4">
                     <HiXCircle className="w-20 h-20 text-[#EA580C]" strokeWidth={2} />
                   </div>
                 </div>
@@ -94,7 +94,7 @@ function PaymentCancelledContent() {
             <div className="space-y-6">
               {/* Message */}
               <div className="text-center space-y-3">
-                <p className="text-gray-600 text-lg leading-relaxed">
+                <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed">
                   Your payment was cancelled. No charges have been made to your account.
                 </p>
                 <p className="text-gray-500 text-base">
@@ -111,8 +111,8 @@ function PaymentCancelledContent() {
                     </div>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Why was my payment cancelled?</h3>
-                    <ul className="text-gray-600 text-sm space-y-1">
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Why was my payment cancelled?</h3>
+                    <ul className="text-gray-600 dark:text-gray-300 text-sm space-y-1">
                       <li>• You clicked the back button during checkout</li>
                       <li>• Payment window was closed before completion</li>
                       <li>• Session timed out</li>
@@ -131,8 +131,8 @@ function PaymentCancelledContent() {
                     </div>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Your cart is safe!</h3>
-                    <p className="text-gray-600 text-sm">
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Your cart is safe!</h3>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
                       Don&apos;t worry, all items are still in your cart. You can review and try checking out again whenever you&apos;re ready.
                     </p>
                   </div>
@@ -143,14 +143,14 @@ function PaymentCancelledContent() {
               <div className="flex flex-col sm:flex-row gap-3 pt-4">
                 <Link
                   href="/cart"
-                  className="flex-1 bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white py-3.5 rounded-xl font-bold text-center transition-all duration-200 shadow-md shadow-orange-500/20 flex items-center justify-center gap-2"
+                  className="flex-1 h-10 sm:h-11 bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white rounded-xl text-sm font-bold text-center transition-all duration-200 shadow-sm shadow-orange-500/20 flex items-center justify-center gap-2"
                 >
                   <HiArrowLeft className="w-5 h-5" />
                   Return to Cart
                 </Link>
                 <Link
                   href="/products"
-                  className="flex-1 bg-white hover:bg-gray-50 text-gray-900 py-4 rounded-xl font-semibold text-center transition-all duration-300 border-2 border-gray-200 hover:border-gray-300"
+                  className="flex-1 h-10 sm:h-11 flex items-center justify-center bg-white dark:bg-[#14161B] hover:bg-gray-50 dark:hover:bg-white/[0.06] text-gray-900 dark:text-white rounded-xl text-sm font-semibold text-center transition-all duration-200 border border-gray-200 dark:border-white/15 hover:border-orange-300"
                 >
                   Continue Shopping
                 </Link>
@@ -158,7 +158,7 @@ function PaymentCancelledContent() {
 
               {/* Support Section */}
               <div className="text-center pt-4 border-t border-gray-200">
-                <p className="text-sm text-gray-600 mb-2">
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
                   Having trouble with payment?
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm">
@@ -189,10 +189,10 @@ function PaymentCancelledContent() {
 export default function PaymentCancelled() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50/40 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50/40 dark:from-[#0B0C0F] dark:via-[#0B0C0F] dark:to-[#14161B] flex items-center justify-center p-4">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-[#EF7426] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 text-lg">Loading...</p>
+          <p className="text-gray-600 dark:text-gray-300 text-lg">Loading...</p>
         </div>
       </div>
     }>

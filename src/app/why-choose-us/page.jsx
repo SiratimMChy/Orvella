@@ -99,16 +99,16 @@ const WhyChooseUsPage = () => {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
-          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200/70 text-[#EA580C] text-xs font-bold uppercase tracking-wider mb-4">
+          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200/70 dark:border-orange-500/25 text-[#EA580C] dark:text-[#FB923C] text-xs font-bold uppercase tracking-wider mb-4">
             The Orvella Promise
           </span>
-          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-gray-900 tracking-tight mb-3">
+          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-gray-900 dark:text-white tracking-tight mb-3">
             Why Choose{" "}
             <span className="bg-gradient-to-r from-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
               Orvella?
             </span>
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
             From the moment you browse our collection to the day your parcel arrives, we make every step seamless and dependable.
           </p>
         </div>
@@ -118,15 +118,15 @@ const WhyChooseUsPage = () => {
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="group bg-white rounded-3xl border border-gray-200/80 p-6 shadow-xs hover:border-orange-200 hover:shadow-[0_14px_34px_-14px_rgba(234,88,12,0.2)] hover:-translate-y-0.5 transition-all duration-200"
+              className="group bg-white dark:bg-[#14161B] rounded-3xl border border-gray-200/80 dark:border-white/10 p-6 shadow-xs hover:border-orange-200 dark:hover:border-orange-500/35 hover:shadow-[0_14px_34px_-14px_rgba(234,88,12,0.2)] hover:-translate-y-0.5 transition-all duration-200"
             >
-              <div className="h-12 w-12 rounded-2xl bg-orange-50 text-[#EA580C] group-hover:bg-gradient-to-br group-hover:from-[#F97316] group-hover:to-[#EA580C] group-hover:text-white flex items-center justify-center mb-4 transition-all duration-200">
+              <div className="h-12 w-12 rounded-2xl bg-orange-50 dark:bg-orange-500/15 text-[#EA580C] dark:text-[#FB923C] group-hover:bg-gradient-to-br group-hover:from-[#F97316] group-hover:to-[#EA580C] group-hover:text-white flex items-center justify-center mb-4 transition-all duration-200">
                 <Icon className="text-xl" />
               </div>
-              <h2 className="text-lg font-extrabold text-gray-900 mb-2">
+              <h2 className="text-lg font-extrabold text-gray-900 dark:text-white mb-2">
                 {title}
               </h2>
-              <p className="text-sm text-gray-600 leading-relaxed">
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                 {description}
               </p>
             </div>
@@ -134,9 +134,9 @@ const WhyChooseUsPage = () => {
         </div>
 
         {/* Testimonials */}
-        <div className="bg-white rounded-3xl border border-gray-200/80 p-6 sm:p-10 shadow-xs mb-10">
+        <div className="bg-white dark:bg-[#14161B] rounded-3xl border border-gray-200/80 dark:border-white/10 p-6 sm:p-10 shadow-xs mb-10">
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
               What Our Customers Say
             </h2>
           </div>
@@ -144,7 +144,7 @@ const WhyChooseUsPage = () => {
             {TESTIMONIALS.map((item) => (
               <div
                 key={item.name}
-                className="rounded-2xl bg-orange-50/40 border border-orange-100 p-6 flex flex-col justify-between"
+                className="rounded-2xl bg-orange-50/40 dark:bg-white/[0.04] border border-orange-100 dark:border-white/10 p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex gap-1 mb-4">
@@ -152,19 +152,19 @@ const WhyChooseUsPage = () => {
                       <FaStar key={i} className="text-[#F97316] text-sm" />
                     ))}
                   </div>
-                  <p className="text-sm text-gray-700 leading-relaxed mb-5">
+                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-5">
                     &ldquo;{item.quote}&rdquo;
                   </p>
                 </div>
-                <div className="flex items-center gap-3 pt-4 border-t border-orange-100">
+                <div className="flex items-center gap-3 pt-4 border-t border-orange-100 dark:border-white/10">
                   <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#F97316] to-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0">
                     {item.initials}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-gray-900">
+                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">
                       {item.name}
                     </h3>
-                    <p className="text-xs text-gray-500">{item.role}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{item.role}</p>
                   </div>
                 </div>
               </div>
@@ -185,7 +185,7 @@ const WhyChooseUsPage = () => {
             </p>
             <Link
               href="/products"
-              className="group inline-flex items-center gap-2 bg-white text-[#EA580C] hover:bg-orange-50 px-8 py-3.5 rounded-full text-sm font-bold shadow-md transition-all"
+              className="group inline-flex items-center gap-2 h-10 bg-white text-[#EA580C] hover:bg-orange-50 px-6 rounded-full text-xs sm:text-sm font-bold shadow-sm transition-all"
             >
               Shop Now
               <FaArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

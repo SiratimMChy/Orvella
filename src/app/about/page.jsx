@@ -29,7 +29,7 @@ const PILLARS = [
 
 const AboutPage = () => {
   return (
-    <section className="w-full px-4 md:px-0 py-8 lg:py-10">
+    <section className="w-full px-3 sm:px-4 md:px-0 py-7 lg:py-10">
       <div className="max-w-7xl mx-auto">
         {/* Asymmetric Editorial Masthead */}
         <div className="grid lg:grid-cols-12 gap-5 lg:gap-8 items-end mb-6 lg:mb-8">
@@ -40,7 +40,7 @@ const AboutPage = () => {
                 About Orvella
               </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-[-0.03em] leading-[1.08]">
+            <h2 className="text-2xl min-[380px]:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white tracking-[-0.03em] leading-[1.08]">
               Crafted for real life,{" "}
               <span className="bg-gradient-to-r from-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
                 styled for every moment.
@@ -49,14 +49,14 @@ const AboutPage = () => {
           </div>
 
           <div className="lg:col-span-5 lg:pb-1 space-y-4">
-            <p className="text-sm sm:text-[15.5px] text-gray-600 leading-relaxed">
+            <p className="text-sm sm:text-[15.5px] text-gray-600 dark:text-gray-400 leading-relaxed">
               Orvella is built around a simple idea: great clothing should feel effortless the moment you put it on. Across men&apos;s, ladies&apos;, and kids&apos; collections, we pair contemporary silhouettes with lasting everyday comfort.
             </p>
             <Link
               href="/products"
-              className="group inline-flex items-center gap-1.5 text-sm font-bold text-gray-900 hover:text-[#EA580C] transition-colors"
+              className="group inline-flex items-center gap-1.5 text-sm font-bold text-gray-900 dark:text-gray-100 hover:text-[#EA580C] dark:hover:text-[#FB923C] transition-colors"
             >
-              <span className="border-b-2 border-gray-900 group-hover:border-[#EA580C] pb-0.5 transition-colors">
+              <span className="border-b-2 border-gray-900 dark:border-gray-300 group-hover:border-[#EA580C] dark:group-hover:border-[#FB923C] pb-0.5 transition-colors">
                 Explore the Collection
               </span>
               <FiArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -72,6 +72,7 @@ const AboutPage = () => {
               src="/assets/image1.jpg"
               alt="Orvella curated fashion boutique"
               fill
+              loading="eager"
               sizes="(max-width: 1024px) 100vw, 58vw"
               className="object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-700"
             />
@@ -118,30 +119,30 @@ const AboutPage = () => {
             </div>
 
             {/* Bottom Split Contrast Metric Tiles */}
-            <div className="grid grid-cols-2 gap-3.5 lg:gap-4 min-h-[130px]">
-              <div className="rounded-2xl bg-gradient-to-br from-[#F97316] via-[#EF7426] to-[#EA580C] p-4 sm:p-5 flex flex-col justify-between text-white">
-                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-orange-100">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:gap-4 min-h-[120px]">
+              <div className="rounded-2xl bg-gradient-to-br from-[#F97316] via-[#EF7426] to-[#EA580C] p-3.5 sm:p-5 flex flex-col justify-between text-white min-w-0">
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-orange-100 truncate">
                   Community
                 </span>
                 <div>
-                  <p className="text-3xl sm:text-4xl font-black tracking-tight leading-none">
+                  <p className="text-2xl min-[380px]:text-3xl sm:text-4xl font-black tracking-tight leading-none">
                     10K+
                   </p>
-                  <p className="text-xs sm:text-[13px] font-semibold text-orange-50 mt-1.5">
+                  <p className="text-[11px] sm:text-[13px] font-semibold text-orange-50 mt-1">
                     Happy Customers
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#0F1114] p-4 sm:p-5 flex flex-col justify-between text-white">
-                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FB923C]">
+              <div className="rounded-2xl bg-[#0F1114] dark:bg-[#181B22] dark:border dark:border-white/10 p-3.5 sm:p-5 flex flex-col justify-between text-white min-w-0">
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-[#FB923C] truncate">
                   Promise
                 </span>
                 <div>
-                  <p className="text-3xl sm:text-4xl font-black tracking-tight leading-none">
+                  <p className="text-2xl min-[380px]:text-3xl sm:text-4xl font-black tracking-tight leading-none">
                     100%
                   </p>
-                  <p className="text-xs sm:text-[13px] font-semibold text-gray-300 mt-1.5">
+                  <p className="text-[11px] sm:text-[13px] font-semibold text-gray-300 mt-1">
                     Quality Checked
                   </p>
                 </div>
@@ -151,19 +152,19 @@ const AboutPage = () => {
         </div>
 
         {/* Hairline Typographic Pillars (No Box Soup) */}
-        <div className="grid md:grid-cols-3 gap-8 lg:gap-12 pt-8 border-t border-gray-200">
+        <div className="grid md:grid-cols-3 gap-8 lg:gap-12 pt-8 border-t border-gray-200 dark:border-white/10">
           {PILLARS.map((item) => (
             <div key={item.num} className="group">
               <div className="flex items-center gap-3 mb-3">
                 <span className="text-sm font-black bg-gradient-to-r from-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
                   {item.num}
                 </span>
-                <span className="h-px flex-1 bg-gray-200 group-hover:bg-[#EF7426]/60 transition-colors" />
+                <span className="h-px flex-1 bg-gray-200 dark:bg-white/10 group-hover:bg-[#EF7426]/60 transition-colors" />
               </div>
-              <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-2">
+              <h3 className="text-xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-2">
                 {item.title}
               </h3>
-              <p className="text-sm text-gray-600 leading-relaxed">
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                 {item.body}
               </p>
             </div>

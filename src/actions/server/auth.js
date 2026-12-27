@@ -30,11 +30,15 @@ export const postUser = async (payload) => {
   const result = await dbConnect(collections.USERS).insertOne(newUser);
 
   if (result.acknowledged) {
-    await sendEmail({
-      to: email,
-      subject: "Welcome to Orvella!",
-      html: `<h1>Welcome ${name}!</h1><p>Your account has been created successfully.</p>`,
-    });
+    try {
+      await sendEmail({
+        to: email,
+        subject: "Welcome to Orvella!",
+        html: `<h1>Welcome ${name}!</h1><p>Your account has been created successfully.</p>`,
+      });
+    } catch (emailError) {
+      console.error("Welcome email error:", emailError?.message || emailError);
+    }
   }
 
   return {
@@ -52,8 +56,8 @@ export const loginUser = async (payload) => {
     email: email.toLowerCase(),
   });
 
-  if (!user) return null;
+  if (!user || !user.password) return null;
 
-  const isMatched = await bcrypt.compare(password, user?.password);
+  const isMatched = await bcrypt.compare(password, user.password);
   return isMatched ? user : null;
 };
