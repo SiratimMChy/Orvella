@@ -26,7 +26,7 @@ Live demo: https://orvella-zeta.vercel.app
 
 The whole store lives inside a single Next.js 16 app so it is simple to run, update, and deploy. Pages that just display data load straight from MongoDB on the server, while actions like signing in, updating the cart, placing an order, or managing products run safely on the backend with real checks for prices, stock, and user roles.
 
-On the design side, Orvella uses an orange gradient accent (`#F97316` to `#EA580C`) across both light and dark themes, a responsive 2/3/4 column product grid, distraction-free login and register pages, and a clean sidebar dashboard for admins. Under the hood, all 130 `.js` and `.jsx` source files in `src/` are split into small, easy-to-read modules—every single file is under 200 lines.
+On the design side, Orvella uses an orange gradient accent (`#F97316` to `#EA580C`) across both light and dark themes, a responsive 2/3/4 column product grid, distraction-free login and register pages, and a clean sidebar dashboard for admins. Under the hood, all 130 `.js` and `.jsx` files in `src/` are split into small, focused modules, with every single file kept under 200 lines.
 
 ## Tech Stack
 
@@ -346,7 +346,7 @@ Helpful notes:
 - Add `http://localhost:3000/api/auth/callback/google` and your live domain callback URL in Google Cloud Console.
 - If `.env` uses your live URL for `NEXTAUTH_URL`, put `NEXTAUTH_URL=http://localhost:3000` in `.env.local` while testing Google login locally.
 - `EMAIL_PASS` must be a Gmail App Password (requires 2-Step Verification).
-- Never push `.env` files to GitHub—they are ignored by `.gitignore`.
+- Never push `.env` files to GitHub. They are already ignored by `.gitignore`.
 - Check [STRIPE_SETUP.md](./STRIPE_SETUP.md) for test cards and Stripe dashboard setup.
 
 ## Deployment
@@ -362,7 +362,7 @@ Orvella is deployed on Vercel:
 ## Known Limitations and Next Steps
 
 A few things I still plan to improve:
-- Stripe orders currently finish inside `/api/verify-payment` after redirect—adding a Stripe webhook (`checkout.session.completed`) will cover cases where a buyer closes the tab before returning.
+- Stripe orders currently finish inside `/api/verify-payment` after redirect. Adding a Stripe webhook (`checkout.session.completed`) will cover cases where a buyer closes the tab before returning.
 - The wishlist is saved in browser `localStorage` instead of syncing across devices in MongoDB.
 - The newsletter, contact, and forgot-password forms currently submit on the client side without saving to the database or sending reset tokens yet.
 - Product images are hosted on `i.ibb.co.com`; moving them to a dedicated CDN like Cloudinary or S3 will make loading even more reliable.
@@ -370,7 +370,7 @@ A few things I still plan to improve:
 
 ## License
 
-Copyright (c) 2026 Siratim Mustakim Chowdhury. All rights reserved. This project and its design are my personal work—please do not copy, modify, or reuse any part of it without written permission. Read [LICENSE.md](./LICENSE.md) for the full notice.
+Copyright (c) 2026 Siratim Mustakim Chowdhury. All rights reserved. This project and its design are my personal work, so please do not copy, modify, or reuse any part of it without written permission. Read [LICENSE.md](./LICENSE.md) for the full notice.
 
 ## Contact
 
