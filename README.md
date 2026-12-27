@@ -197,189 +197,48 @@ flowchart LR
 
 ```text
 orvella/
-├── public/
-│   ├── assets/
-│   │   ├── image1.jpg .. image5.jpg
-│   │   ├── orvella1.jpg
-│   │   └── orvella-logo.png
-│   ├── apple-touch-icon.png
-│   ├── favicon.ico
-│   ├── favicon-16x16.png
-│   ├── favicon-32x32.png
-│   ├── icon.svg
-│   ├── placeholder-product.svg
-│   ├── safari-pinned-tab.svg
-│   └── site.webmanifest
+├── public/                    # Static images, logos, favicons, and fallback product SVG
 ├── src/
-│   ├── proxy.js                                   # NextAuth JWT route guard
-│   ├── actions/
-│   │   └── server/
-│   │       ├── auth.js                            # postUser, loginUser
-│   │       ├── cart.js                            # variant-aware cart CRUD
-│   │       ├── order.js                           # COD create, status, get, cancel, delete
-│   │       └── Product.js                         # catalog queries, filters, search, admin CRUD
-│   ├── app/
+│   ├── proxy.js               # Route guard redirecting guests off private pages
+│   ├── actions/server/        # Server Actions for backend logic & MongoDB mutations
+│   │   ├── auth.js            # Registration & login verification
+│   │   ├── cart.js            # Variant-aware cart CRUD
+│   │   ├── order.js           # COD creation, status updates, cancel & delete
+│   │   └── Product.js         # Catalog queries, filters, search & admin CRUD
+│   ├── app/                   # Next.js App Router pages, loading states & API routes
 │   │   ├── api/
 │   │   │   ├── auth/[...nextauth]/route.js
 │   │   │   ├── create-checkout-session/route.js
 │   │   │   └── verify-payment/route.js
-│   │   ├── about/page.jsx
-│   │   ├── add-product/page.jsx                   # Admin product management (protected)
-│   │   ├── cart/page.jsx
-│   │   ├── checkout/page.jsx
-│   │   ├── contact/page.jsx
-│   │   ├── dashboard/page.jsx                     # Admin analytics dashboard (protected)
-│   │   ├── faq/page.jsx
-│   │   ├── forgot-password/page.jsx
-│   │   ├── kids/page.jsx
-│   │   ├── ladies/page.jsx
-│   │   ├── login/page.jsx                         # Clean auth screen (no header/footer)
-│   │   ├── men/page.jsx
-│   │   ├── my-orders/
-│   │   │   ├── loading.jsx
-│   │   │   └── page.jsx
-│   │   ├── orders/page.jsx                        # Admin order management (protected)
-│   │   ├── payment-cancelled/page.jsx
-│   │   ├── payment-success/page.jsx
-│   │   ├── products/
-│   │   │   ├── [id]/
-│   │   │   │   ├── loading.jsx
-│   │   │   │   └── page.jsx
-│   │   │   ├── loading.jsx
-│   │   │   └── page.jsx
-│   │   ├── provider-mismatch/page.jsx
-│   │   ├── register/page.jsx                      # Clean auth screen (no header/footer)
-│   │   ├── update-admin/page.jsx
-│   │   ├── why-choose-us/page.jsx
-│   │   ├── wishlist/page.jsx
-│   │   ├── error.jsx
-│   │   ├── favicon.ico
-│   │   ├── globals.css                            # Tailwind v4 + DaisyUI theme tokens
-│   │   ├── icon.svg
-│   │   ├── layout.jsx                             # Root layout, providers, SiteShell
-│   │   ├── not-found.jsx
-│   │   └── page.jsx                               # Storefront homepage
-│   ├── components/
-│   │   ├── admin/
-│   │   │   ├── dashboard/
-│   │   │   │   ├── AnalyticsWidgets.jsx
-│   │   │   │   ├── DashboardFeeds.jsx
-│   │   │   │   └── RevenueChart.jsx               # Interactive 14D / 4M / 6M / 1Y chart
-│   │   │   ├── orders/
-│   │   │   │   ├── OrderDetailsModal.jsx
-│   │   │   │   ├── OrderItemsBreakdown.jsx
-│   │   │   │   ├── OrdersMobileCards.jsx
-│   │   │   │   ├── OrdersOverviewCard.jsx
-│   │   │   │   ├── OrdersTable.jsx
-│   │   │   │   └── OrdersToolbar.jsx
-│   │   │   ├── products/
-│   │   │   │   ├── ProductLivePreview.jsx
-│   │   │   │   ├── ProductPreviewModal.jsx
-│   │   │   │   ├── ProductsCatalog.jsx
-│   │   │   │   ├── ProductsGrid.jsx
-│   │   │   │   ├── ProductsToolbar.jsx
-│   │   │   │   ├── ProductStudioFields.jsx
-│   │   │   │   └── ProductStudioModal.jsx
-│   │   │   ├── AdminShell.jsx
-│   │   │   ├── AdminSidebarBody.jsx
-│   │   │   ├── DashboardAnalytics.jsx
-│   │   │   ├── Orders.jsx
-│   │   │   └── Products.jsx
-│   │   ├── auth/
-│   │   │   ├── AuthBrandPanel.jsx                 # Shared split panel for login/register
-│   │   │   ├── authValidation.js                  # Password rules and OAuth error messages
-│   │   │   ├── LoginForm.jsx
-│   │   │   ├── RegisterForm.jsx
-│   │   │   └── SocialButton.jsx
-│   │   ├── Cards/
-│   │   │   ├── CartItem.jsx
-│   │   │   ├── CartItemActions.jsx
-│   │   │   └── ProductCard.jsx
-│   │   ├── contact/
-│   │   │   └── ContactForm.jsx
-│   │   ├── home/
-│   │   │   ├── checkout/
-│   │   │   │   ├── CheckoutFormSections.jsx
-│   │   │   │   ├── CheckoutOrderSummary.jsx
-│   │   │   │   ├── OrderConfirmedModal.jsx        # Receipt-style order confirmation popup
-│   │   │   │   └── PaymentMethodSection.jsx
-│   │   │   ├── orders/
-│   │   │   │   ├── MyOrderCard.jsx
-│   │   │   │   ├── MyOrderDetailsModal.jsx
-│   │   │   │   ├── MyOrderItemsAndTotals.jsx
-│   │   │   │   └── orderFormatters.js
-│   │   │   ├── BestSellers.jsx
-│   │   │   ├── Cart.jsx
-│   │   │   ├── CategoryCards.jsx
-│   │   │   ├── CheckOut.jsx
-│   │   │   ├── Hero.jsx
-│   │   │   ├── MyOrders.jsx
-│   │   │   ├── NewArrivals.jsx
-│   │   │   └── Products.jsx
-│   │   ├── layouts/
-│   │   │   ├── AnnouncementBar.jsx
-│   │   │   ├── Footer.jsx
-│   │   │   ├── FooterNewsletter.jsx
-│   │   │   ├── Logo.jsx
-│   │   │   ├── MobileDrawerFooter.jsx
-│   │   │   ├── MobileNavDrawer.jsx
-│   │   │   ├── Navbar.jsx
-│   │   │   ├── NavbarSearchModal.jsx
-│   │   │   ├── navData.js
-│   │   │   ├── ShopDropdown.jsx
-│   │   │   └── SiteShell.jsx
-│   │   ├── Links/
-│   │   │   ├── AccountMenuDropdown.jsx
-│   │   │   ├── AuthButtons.jsx
-│   │   │   ├── CartButton.jsx
-│   │   │   ├── NavLink.jsx
-│   │   │   └── ThemeToggle.jsx
-│   │   ├── payment/
-│   │   │   ├── PaymentReceiptCard.jsx
-│   │   │   ├── PaymentStatusCards.jsx
-│   │   │   └── ReceiptItemsSummary.jsx
-│   │   ├── products/
-│   │   │   ├── ProductDetailsClient.jsx
-│   │   │   ├── ProductsChipsAndPagination.jsx
-│   │   │   ├── ProductsFilterBar.jsx
-│   │   │   ├── ProductsFilterDrawer.jsx
-│   │   │   ├── ProductSpecsSection.jsx
-│   │   │   └── SizeChartModal.jsx
-│   │   ├── providers/
-│   │   │   ├── NextAuthProvider.jsx
-│   │   │   ├── ThemeProvider.jsx
-│   │   │   └── WishlistProvider.jsx
-│   │   ├── skeleton/
-│   │   │   └── ProductSkeleton.jsx
-│   │   └── ui/
-│   │       └── OrvellaSelect.jsx                  # Custom themed dropdown select
-│   ├── data/
-│   │   ├── faqData.js
-│   │   └── whyChooseUsData.js
-│   └── lib/
-│       ├── AdminInvoice.js                        # Admin order alert HTML email
-│       ├── analyticsHelpers.js                    # Order and product analytics aggregator
-│       ├── authOptions.js                         # NextAuth providers and account linking
-│       ├── dbConnect.js                           # MongoDB client and collection map
-│       ├── invoiceShared.js                       # Shared email escaping and formatters
-│       ├── orderInvoice.js                        # Customer invoice HTML email
-│       ├── orderMeta.js                           # Shared order status styles and formatters
-│       ├── orderServerHelpers.js                  # Order validation, formatting, email sending
-│       ├── pdfPrimitives.js                       # Low-level PDF text and layout helpers
-│       ├── productHelpers.js                      # Filter, sort, and product payload helpers
-│       ├── receiptPdf.js                          # Pure Node.js A4 PDF receipt builder
-│       ├── sendEmail.js                           # Nodemailer SMTP helper with attachments
-│       ├── stripe.js                              # Client Stripe loader
-│       └── stripeHelpers.js                       # Server re-pricing and receipt builder
-├── eslint.config.mjs
-├── jsconfig.json
+│   │   ├── dashboard/         # Admin analytics (protected)
+│   │   ├── orders/            # Admin order management (protected)
+│   │   ├── add-product/       # Admin product studio (protected)
+│   │   ├── products/          # Full catalog & dynamic [id] detail route
+│   │   ├── men/, ladies/, kids/
+│   │   ├── cart/, checkout/, my-orders/, wishlist/
+│   │   ├── payment-success/, payment-cancelled/
+│   │   ├── login/, register/, forgot-password/
+│   │   ├── about/, contact/, faq/, why-choose-us/
+│   │   └── layout.jsx, globals.css, error.jsx, not-found.jsx
+│   ├── components/            # Domain-grouped UI modules (each file under 200 lines)
+│   │   ├── admin/             # AdminShell, dashboard/, orders/, products/
+│   │   ├── home/              # Hero, listings, Cart, CheckOut (checkout/), MyOrders (orders/)
+│   │   ├── layouts/           # SiteShell, Navbar, Footer, Logo, drawers & search
+│   │   ├── products/          # Detail controls, filters, pagination & size chart
+│   │   ├── payment/           # Printable receipt card & status views
+│   │   ├── auth/              # Login, register, shared panel & validation
+│   │   ├── Cards/, Links/, contact/, ui/, providers/, skeleton/
+│   ├── data/                  # Static content arrays (FAQ & Why Choose Us)
+│   └── lib/                   # Shared backend & utility helpers
+│       ├── dbConnect.js       # MongoDB strict API client & collections
+│       ├── authOptions.js     # NextAuth providers & verified Google linking
+│       ├── receiptPdf.js      # Pure Node.js A4 PDF receipt generator
+│       ├── sendEmail.js       # Nodemailer SMTP helper & email invoice templates
+│       └── *Helpers.js        # Analytics, product, order & Stripe server helpers
 ├── LICENSE.md
 ├── next.config.mjs
 ├── package.json
-├── package-lock.json
-├── postcss.config.mjs
-├── README.md
-└── STRIPE_SETUP.md
+└── README.md
 ```
 
 ## API Endpoints and Server Actions
