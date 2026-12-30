@@ -15,7 +15,7 @@ const poppins = Geist({
 
 
 export const metadata = {
-  metadataBase: new URL("https://orvella.vercel.app"),
+  metadataBase: new URL("https://orvella-zeta.vercel.app"),
   title: {
     default: "Orvella | Men, Women & Kids Clothing",
     template: "%s | Orvella",
@@ -55,22 +55,22 @@ export const metadata = {
   openGraph: {
     title: "Orvella - Premium Fashion for Everyone",
     description: "Discover premium fashion at Orvella. Shop the latest trends in men's, women's, and kids' clothing. Quality guarantee & fast delivery.",
-    url: "https://orvella.vercel.app",
+    url: "https://orvella-zeta.vercel.app",
     siteName: "Orvella Fashion Store",
     images: [
       {
-        url: "https://i.ibb.co.com/hJbk51BM/image.png",
+        url: "/assets/image1.jpg",
         width: 1200,
-        height: 630,
+        height: 800,
         alt: "Orvella - Premium Fashion Store Homepage",
-        type: "image/png",
+        type: "image/jpeg",
       },
       {
-        url: "https://i.ibb.co.com/bjYxg5HB/image.png",
+        url: "/assets/image2.jpg",
         width: 1200,
-        height: 630,
+        height: 800,
         alt: "Orvella - Product Collection",
-        type: "image/png",
+        type: "image/jpeg",
       },
     ],
     locale: "en_US",
@@ -81,7 +81,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "Orvella - Premium Fashion for Everyone",
     description: "Shop premium fashion at Orvella. Quality clothing for men, women & kids with fast delivery.",
-    images: ["https://i.ibb.co.com/hJbk51BM/image.png"],
+    images: ["/assets/image1.jpg"],
     creator: "@orvella_fashion",
     site: "@orvella_fashion",
   },

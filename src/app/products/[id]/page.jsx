@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
       description: description?.slice(0, 160) || "Premium quality product from Orvella.",
       url: `https://orvella-zeta.vercel.app/products/${id}`,
       siteName: "Orvella Fashion Store",
-      images: [{ url: image || "https://i.ibb.co.com/bjYxg5HB/image.png", width: 1200, height: 630, alt: title }],
+      images: [{ url: image || "/assets/image1.jpg", width: 1200, height: 630, alt: title }],
       type: "website",
     },
   };
@@ -94,7 +94,7 @@ const ProductDetailsPage = async ({ params }) => {
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 unoptimized={/^https?:\/\//i.test(image || "")}
-                className="object-cover object-center"
+                className="object-cover object-top"
                 preload
                 loading="eager"
               />

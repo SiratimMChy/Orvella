@@ -76,7 +76,7 @@ const ProductCard = ({ product, isNew = false, eager = false }) => {
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           loading={eager ? "eager" : "lazy"}
           unoptimized={isExternalImage}
-          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+          className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
           onError={() => {
             if (rawImageSrc !== "/placeholder-product.svg") {
               setFailedSrc(rawImageSrc);

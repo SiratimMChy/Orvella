@@ -32,7 +32,9 @@ export async function POST(request) {
 
     const { sanitizedItems, subtotal, shippingCost, discount, totalPrice } = resolved;
     const currency = (process.env.STRIPE_CURRENCY || "bdt").toLowerCase();
-    const lineItems = buildStripeLineItems(sanitizedItems, shippingCost, currency);
+    const origin =
+      request.headers.get("origin") || new URL(request.url).origin || process.env.NEXTAUTH_URL;
+    const lineItems = buildStripeLineItems(sanitizedItems, shippingCost, currency, origin);
 
     const discounts = [];
     if (discount > 0) {
@@ -63,9 +65,6 @@ export async function POST(request) {
       createdAt: new Date(),
     });
     pendingOrderId = pendingDoc.insertedId;
-
-    const origin =
-      request.headers.get("origin") || new URL(request.url).origin || process.env.NEXTAUTH_URL;
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],

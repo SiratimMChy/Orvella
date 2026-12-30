@@ -86,15 +86,15 @@ const ProductStudioFields = ({ form, onChange, onSetField }) => (
     </div>
 
     <div>
-      <label htmlFor="admin-product-image" className={labelCls}>Image URL</label>
+      <label htmlFor="admin-product-image" className={labelCls}>Image URL or Local Path</label>
       <input
         id="admin-product-image"
-        type="url"
+        type="text"
         name="image"
         value={form.image}
         onChange={onChange}
         className={inputCls}
-        placeholder="https://example.com/product.jpg"
+        placeholder="/images/men/shirt.jpg or https://..."
       />
     </div>
 

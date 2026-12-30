@@ -59,7 +59,18 @@ export const resolveStripeOrder = async (items = []) => {
   return { sanitizedItems, subtotal, shippingCost, discount, totalPrice };
 };
 
-export const buildStripeLineItems = (sanitizedItems, shippingCost, currency) => {
+export const toAbsoluteImageUrl = (value, origin = "") => {
+  if (!value || typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (isValidHttpUrl(trimmed)) return trimmed;
+  if (trimmed.startsWith("/") && origin) {
+    const candidate = `${origin.replace(/\/$/, "")}${trimmed}`;
+    return isValidHttpUrl(candidate) ? candidate : "";
+  }
+  return "";
+};
+
+export const buildStripeLineItems = (sanitizedItems, shippingCost, currency, origin = "") => {
   const lineItems = sanitizedItems.map((item) => {
     const desc = [
       `Quantity: ${item.quantity}`,
@@ -69,7 +80,8 @@ export const buildStripeLineItems = (sanitizedItems, shippingCost, currency) => 
       .filter(Boolean)
       .join(" | ");
     const productData = { name: item.title, description: desc };
-    if (isValidHttpUrl(item.image)) productData.images = [item.image];
+    const absImage = toAbsoluteImageUrl(item.image, origin);
+    if (absImage) productData.images = [absImage];
     return {
       price_data: { currency, unit_amount: Math.round(item.price * 100), product_data: productData },
       quantity: item.quantity,
