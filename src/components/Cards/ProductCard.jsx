@@ -123,31 +123,41 @@ const ProductCard = ({ product, isNew = false, eager = false }) => {
 
       {/* Compact Details */}
       <div className="p-2 sm:p-3 flex flex-col flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-1 mb-0.5">
+        <div className="flex items-center justify-between gap-2 mb-1">
           <span className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-400 truncate">
             {category || "Orvella"}
           </span>
+          {ratings > 0 && (
+            <span className="hidden sm:inline-flex items-center gap-1 shrink-0">
+              <StarRating rating={ratings} size={11} />
+              <span className="text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums leading-none">
+                {Number(ratings).toFixed(1)}
+              </span>
+            </span>
+          )}
           {sold > 0 && (
-            <span className="hidden sm:inline text-[10px] font-semibold text-gray-400 shrink-0">
+            <span className="sm:hidden text-[9.5px] font-semibold text-gray-400 shrink-0 tabular-nums">
               {sold}+ sold
             </span>
           )}
         </div>
 
-        <Link href={`/products/${_id}`} className="mb-1 block min-w-0">
+        <Link href={`/products/${_id}`} className="mb-1.5 block min-w-0">
           <h3 className="text-[11.5px] min-[380px]:text-xs sm:text-[13.5px] font-bold text-gray-900 dark:text-gray-100 group-hover:text-[#EA580C] dark:group-hover:text-[#FB923C] line-clamp-1 leading-snug transition-colors">
             {title}
           </h3>
         </Link>
 
         {(ratings > 0 || reviews > 0) && (
-          <div className="flex items-center gap-1.5 mb-1.5 min-w-0">
-            {ratings > 0 && (
-              <StarRating rating={ratings} size={11} className="shrink-0" />
-            )}
-            <span className="text-[10px] sm:text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums leading-none truncate">
-              {ratings > 0 ? Number(ratings).toFixed(1) : ""}
-              {reviews > 0 ? ` (${reviews})` : ""}
+          <div className="flex sm:hidden items-center justify-between gap-1.5 mb-1.5 min-w-0">
+            <span className="text-[9.5px] font-medium text-gray-400 truncate tabular-nums">
+              {reviews > 0 ? `(${reviews})` : ""}
+            </span>
+            <span className="inline-flex items-center gap-1 shrink-0">
+              {ratings > 0 && <StarRating rating={ratings} size={10} />}
+              <span className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums leading-none">
+                {ratings > 0 ? Number(ratings).toFixed(1) : ""}
+              </span>
             </span>
           </div>
         )}
@@ -163,6 +173,11 @@ const ProductCard = ({ product, isNew = false, eager = false }) => {
               </span>
             )}
           </div>
+          {sold > 0 && (
+            <span className="hidden sm:inline text-[10px] font-semibold text-gray-400 shrink-0 tabular-nums">
+              {sold}+ sold
+            </span>
+          )}
         </div>
 
         <CartButton product={product} />
