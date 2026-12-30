@@ -123,23 +123,34 @@ const ProductCard = ({ product, isNew = false, eager = false }) => {
 
       {/* Compact Details */}
       <div className="p-2 sm:p-3 flex flex-col flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-1 mb-1">
+        <div className="flex items-center justify-between gap-1 mb-0.5">
           <span className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-400 truncate">
             {category || "Orvella"}
           </span>
-          {(ratings > 0 || reviews > 0) && (
-            <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-semibold text-gray-500 shrink-0 tabular-nums">
-              {ratings > 0 && <StarRating rating={ratings} mode="single" size={11} />}
-              {ratings > 0 ? Number(ratings).toFixed(1) : `${reviews} reviews`}
+          {sold > 0 && (
+            <span className="hidden sm:inline text-[10px] font-semibold text-gray-400 shrink-0">
+              {sold}+ sold
             </span>
           )}
         </div>
 
-        <Link href={`/products/${_id}`} className="mb-1.5 block min-w-0">
+        <Link href={`/products/${_id}`} className="mb-1 block min-w-0">
           <h3 className="text-[11.5px] min-[380px]:text-xs sm:text-[13.5px] font-bold text-gray-900 dark:text-gray-100 group-hover:text-[#EA580C] dark:group-hover:text-[#FB923C] line-clamp-1 leading-snug transition-colors">
             {title}
           </h3>
         </Link>
+
+        {(ratings > 0 || reviews > 0) && (
+          <div className="flex items-center gap-1.5 mb-1.5 min-w-0">
+            {ratings > 0 && (
+              <StarRating rating={ratings} size={11} className="shrink-0" />
+            )}
+            <span className="text-[10px] sm:text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums leading-none truncate">
+              {ratings > 0 ? Number(ratings).toFixed(1) : ""}
+              {reviews > 0 ? ` (${reviews})` : ""}
+            </span>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-0.5 mt-auto mb-2">
           <div className="flex items-baseline gap-1 sm:gap-1.5 min-w-0">
@@ -152,11 +163,6 @@ const ProductCard = ({ product, isNew = false, eager = false }) => {
               </span>
             )}
           </div>
-          {sold > 0 && (
-            <span className="hidden sm:inline text-[10px] font-semibold text-gray-400 shrink-0">
-              {sold}+ sold
-            </span>
-          )}
         </div>
 
         <CartButton product={product} />
