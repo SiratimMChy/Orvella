@@ -3,9 +3,10 @@
 import React, { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FiArrowUpRight, FiHeart, FiStar } from "react-icons/fi";
+import { FiArrowUpRight, FiHeart } from "react-icons/fi";
 import Swal from "sweetalert2";
 import CartButton from "../Links/CartButton";
+import StarRating from "../ui/StarRating";
 import { useWishlist } from "../providers/WishlistProvider";
 
 const emptySubscribe = () => () => {};
@@ -127,9 +128,9 @@ const ProductCard = ({ product, isNew = false, eager = false }) => {
             {category || "Orvella"}
           </span>
           {(ratings > 0 || reviews > 0) && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] sm:text-[10.5px] font-semibold text-gray-500 shrink-0">
-              <FiStar className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#F97316] fill-[#F97316]" />
-              {ratings > 0 ? ratings : reviews}
+            <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-semibold text-gray-500 shrink-0 tabular-nums">
+              <StarRating rating={ratings} mode="single" size={11} />
+              {ratings > 0 ? Number(ratings).toFixed(1) : reviews}
             </span>
           )}
         </div>

@@ -4,9 +4,9 @@ import {
   ProductSpecsSection,
   ProductTrustStrip,
 } from "@/components/products/ProductSpecsSection";
+import StarRating from "@/components/ui/StarRating";
 import Image from "next/image";
 import Link from "next/link";
-import { FaRegStar, FaStar, FaStarHalfAlt } from "react-icons/fa";
 import { FiCheckCircle } from "react-icons/fi";
 
 export async function generateMetadata({ params }) {
@@ -121,15 +121,8 @@ const ProductDetailsPage = async ({ params }) => {
             </h1>
 
             <div className="flex flex-wrap items-center gap-2.5 pb-4 mb-4 border-b border-gray-100 dark:border-white/10 text-xs sm:text-sm">
-              <div className="flex items-center gap-0.5">
-                {[...Array(5)].map((_, i) => {
-                  const starValue = i + 1;
-                  if (ratings >= starValue) return <FaStar key={i} className="text-[#F97316]" />;
-                  if (ratings >= starValue - 0.5) return <FaStarHalfAlt key={i} className="text-[#F97316]" />;
-                  return <FaRegStar key={i} className="text-gray-300" />;
-                })}
-              </div>
-              <span className="font-bold text-gray-900 dark:text-white">{ratings}</span>
+              <StarRating rating={ratings} size={16} />
+              <span className="font-bold text-gray-900 dark:text-white">{Number(ratings).toFixed(1)}</span>
               <span className="text-gray-400">({reviews} reviews)</span>
               <span className="text-gray-300 dark:text-white/20">|</span>
               <span className="font-semibold text-gray-600 dark:text-gray-300">{sold}+ sold</span>
