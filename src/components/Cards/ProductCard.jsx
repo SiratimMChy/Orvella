@@ -129,8 +129,8 @@ const ProductCard = ({ product, isNew = false, eager = false }) => {
           </span>
           {(ratings > 0 || reviews > 0) && (
             <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-semibold text-gray-500 shrink-0 tabular-nums">
-              <StarRating rating={ratings} mode="single" size={11} />
-              {ratings > 0 ? Number(ratings).toFixed(1) : reviews}
+              {ratings > 0 && <StarRating rating={ratings} mode="single" size={11} />}
+              {ratings > 0 ? Number(ratings).toFixed(1) : `${reviews} reviews`}
             </span>
           )}
         </div>

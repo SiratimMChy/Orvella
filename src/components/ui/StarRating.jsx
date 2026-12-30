@@ -47,11 +47,15 @@ const StarRating = ({
 }) => {
   const safeRating = Math.max(0, Math.min(5, Number(rating) || 0));
 
+  const label = `Rated ${safeRating.toFixed(1)} out of 5 stars`;
+
   if (mode === "single") {
     return (
       <span
         role="img"
-        aria-label={`Rated ${safeRating.toFixed(1)} out of 5`}
+        dir="ltr"
+        title={label}
+        aria-label={label}
         className={`inline-flex items-center shrink-0 ${className}`}
       >
         <StarGlyph fillPercent={(safeRating / 5) * 100} size={size} />
@@ -62,7 +66,9 @@ const StarRating = ({
   return (
     <span
       role="img"
-      aria-label={`Rated ${safeRating.toFixed(1)} out of 5`}
+      dir="ltr"
+      title={label}
+      aria-label={label}
       className={`inline-flex items-center gap-0.5 shrink-0 ${className}`}
     >
       {[0, 1, 2, 3, 4].map((index) => (
