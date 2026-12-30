@@ -73,8 +73,8 @@ const ProductDetailsPage = async ({ params }) => {
       : Math.round(price - (price * discount) / 100);
 
   return (
-    <section className="w-full px-3 sm:px-4 md:px-0 py-5 sm:py-6 lg:py-8">
-      <div className="max-w-7xl mx-auto">
+    <section className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 py-7 lg:py-10">
+      <div>
         <nav aria-label="Breadcrumb" className="mb-5 text-xs font-semibold">
           <ol className="flex flex-wrap items-center gap-2 text-gray-500">
             <li><Link href="/" className="hover:text-[#EA580C] transition-colors">Home</Link></li>

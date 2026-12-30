@@ -14,7 +14,7 @@ export default async function Home() {
   const newArrivals = await getNewArrivals(4);
 
   return (
-    <div className="pb-8 lg:pb-12">
+    <div>
       <Hero />
       <CategoryCards />
       <BestSellers />

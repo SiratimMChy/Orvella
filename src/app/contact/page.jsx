@@ -13,8 +13,8 @@ const CONTACT_INFO = [
 
 const ContactPage = () => {
   return (
-    <section className="w-full px-3 sm:px-4 md:px-0 py-7 lg:py-10">
-      <div className="max-w-7xl mx-auto">
+    <section className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 py-7 lg:py-10">
+      <div>
         <div className="grid lg:grid-cols-12 rounded-2xl overflow-hidden border border-gray-200/80 dark:border-white/10 shadow-[0_20px_50px_-28px_rgba(0,0,0,0.2)]">
           <div className="lg:col-span-5 relative bg-[#0F1114] text-white p-5 sm:p-8 lg:p-9 flex flex-col justify-between overflow-hidden">
             <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#EF7426]/20 blur-3xl" />

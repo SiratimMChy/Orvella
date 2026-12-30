@@ -72,8 +72,8 @@ const SLIDES = [
 
 const Hero = () => {
   return (
-    <div className="w-full px-3 sm:px-4 md:px-0 pt-3 sm:pt-5 pb-2">
-      <div className="relative max-w-7xl mx-auto rounded-2xl lg:rounded-3xl overflow-hidden shadow-[0_24px_64px_-24px_rgba(0,0,0,0.3)] group/hero">
+    <div className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 pt-4 sm:pt-6 pb-2">
+      <div className="relative w-full rounded-2xl lg:rounded-3xl overflow-hidden shadow-[0_24px_64px_-24px_rgba(0,0,0,0.3)] group/hero">
         <Swiper
           effect="fade"
           fadeEffect={{ crossFade: true }}
@@ -95,7 +95,7 @@ const Hero = () => {
         >
           {SLIDES.map((slide, index) => (
             <SwiperSlide key={slide.img}>
-              <div className="relative h-[300px] min-[380px]:h-[320px] sm:h-[380px] md:h-[420px] lg:h-[460px] w-full bg-[#0F1114]">
+              <div className="relative h-[300px] min-[380px]:h-[320px] sm:h-[360px] md:h-[400px] lg:h-[525px] xl:h-[550px] w-full bg-[#0F1114]">
                 <Image
                   src={slide.img}
                   alt={`${slide.titleTop} ${slide.titleAccent}`}

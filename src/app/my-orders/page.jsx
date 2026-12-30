@@ -60,7 +60,7 @@ const MyOrdersPage = async () => {
   }));
 
   return (
-    <section className="min-h-[75svh] w-full px-3 sm:px-4 md:px-0 py-6 sm:py-8">
+    <section className="min-h-[75svh] w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 py-7 lg:py-10">
       <div className="max-w-5xl mx-auto">
         <div className="pb-5 mb-6 border-b border-gray-200 dark:border-white/10">
           <Link

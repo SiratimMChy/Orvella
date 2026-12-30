@@ -29,8 +29,8 @@ const PILLARS = [
 
 const AboutPage = () => {
   return (
-    <section className="w-full px-3 sm:px-4 md:px-0 py-7 lg:py-10">
-      <div className="max-w-7xl mx-auto">
+    <section className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 py-7 lg:py-10">
+      <div>
         {/* Asymmetric Editorial Masthead */}
         <div className="grid lg:grid-cols-12 gap-5 lg:gap-8 items-end mb-6 lg:mb-8">
           <div className="lg:col-span-7">

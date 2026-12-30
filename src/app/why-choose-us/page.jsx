@@ -11,8 +11,8 @@ export const metadata = {
 
 const WhyChooseUsPage = () => {
   return (
-    <section className="w-full px-4 md:px-0 py-10 lg:py-14">
-      <div className="max-w-7xl mx-auto">
+    <section className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 py-7 lg:py-10">
+      <div>
         <div className="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
           <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200/70 dark:border-orange-500/25 text-[#EA580C] dark:text-[#FB923C] text-xs font-bold uppercase tracking-wider mb-4">
             The Orvella Promise

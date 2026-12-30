@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
-const AUTH_ROUTES = ["/login", "/register"];
+const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 const ADMIN_ROUTES = ["/dashboard", "/orders", "/add-product"];
 
 const SiteShell = ({ children }) => {
@@ -32,7 +32,7 @@ const SiteShell = ({ children }) => {
       <header className="sticky top-0 z-50 w-full print:hidden">
         <Navbar />
       </header>
-      <main className="py-2 md:w-11/12 mx-auto min-h-[calc(100svh-285px)] print:py-0 print:w-full">
+      <main className="w-full min-h-[calc(100svh-285px)] print:w-full">
         <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
       </main>
       <footer className="w-full dark:border-t dark:border-white/10 print:hidden">

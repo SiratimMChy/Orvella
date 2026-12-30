@@ -64,8 +64,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#0B0C0F] py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[75svh] bg-[#F7F7F8] dark:bg-[#0B0C0F] py-7 lg:py-10">
+      <div className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0">
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-2">Checkout</h1>
           <p className="text-gray-600 dark:text-gray-400">Complete your order by filling in the details below</p>

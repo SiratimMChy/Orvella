@@ -46,8 +46,8 @@ const LadiesPage = () => {
   );
 
   return (
-    <section className="w-full px-3 sm:px-4 md:px-0 py-7 lg:py-10 min-h-[70svh]">
-      <div className="max-w-7xl mx-auto">
+    <section className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 py-7 lg:py-10 min-h-[70svh]">
+      <div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2.5 mb-2">

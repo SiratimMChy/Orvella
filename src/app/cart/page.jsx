@@ -15,7 +15,7 @@ const CartPage = async () => {
 
   return (
     <div className="min-h-[70svh]">
-      <div className="max-w-7xl mx-auto px-4 md:px-0 py-6 sm:py-8">
+      <div className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 py-7 lg:py-10">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
