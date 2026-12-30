@@ -29,7 +29,7 @@ const KidsPage = () => {
         );
         if (isMounted) setProducts(kidsProducts);
       } catch (err) {
-        console.log(err);
+        console.error(err);
       } finally {
         if (isMounted) setLoading(false);
       }

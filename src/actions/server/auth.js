@@ -3,17 +3,20 @@
 import { collections, dbConnect } from "@/lib/dbConnect";
 import bcrypt from "bcryptjs";
 import { sendEmail } from "@/lib/sendEmail";
+import { escapeHtml } from "@/lib/invoiceShared";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const postUser = async (payload) => {
-  const { email, password, name } = payload;
+  const name = String(payload?.name || "").trim();
+  const email = String(payload?.email || "").trim().toLowerCase();
+  const password = String(payload?.password || "");
 
-  if (!email || !password) {
-    return { success: false, message: "Email and password required" };
+  if (!email || !password || !EMAIL_RE.test(email)) {
+    return { success: false, acknowledged: false, message: "Valid email and password required" };
   }
 
-  const isExist = await dbConnect(collections.USERS).findOne({
-    email: email.toLowerCase(),
-  });
+  const isExist = await dbConnect(collections.USERS).findOne({ email });
 
   if (isExist) {
     return { success: false, acknowledged: false };
@@ -21,8 +24,9 @@ export const postUser = async (payload) => {
 
   const newUser = {
     provider: "credentials",
+    providers: ["credentials"],
     name,
-    email: email.toLowerCase(),
+    email,
     password: await bcrypt.hash(password, 14),
     role: "user",
   };
@@ -34,7 +38,7 @@ export const postUser = async (payload) => {
       await sendEmail({
         to: email,
         subject: "Welcome to Orvella!",
-        html: `<h1>Welcome ${name}!</h1><p>Your account has been created successfully.</p>`,
+        html: `<h1>Welcome ${escapeHtml(name || "there")}!</h1><p>Your account has been created successfully.</p>`,
       });
     } catch (emailError) {
       console.error("Welcome email error:", emailError?.message || emailError);

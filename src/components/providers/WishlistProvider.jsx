@@ -4,66 +4,30 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useSyncExternalStore,
 } from "react";
+import { useSession } from "next-auth/react";
+import {
+  clearWishlistDb,
+  removeWishlistDb,
+  syncGuestWishlist,
+  toggleWishlistDb,
+} from "@/actions/server/wishlist";
+import {
+  EMPTY_WISHLIST,
+  readWishlistStorage,
+  sanitizeWishlistItem,
+  subscribeWishlistStorage,
+  writeWishlistStorage,
+} from "./wishlistStorage";
 
-const STORAGE_KEY = "orvella-wishlist";
-const listeners = new Set();
-const EMPTY_ARRAY = [];
-
-let cachedRaw = null;
-let cachedParsed = EMPTY_ARRAY;
-
-const notify = () => {
-  listeners.forEach((listener) => listener());
-};
-
-const readWishlist = () => {
-  if (typeof window === "undefined") return EMPTY_ARRAY;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY) || "[]";
-    if (raw === cachedRaw) return cachedParsed;
-    const parsed = JSON.parse(raw);
-    cachedRaw = raw;
-    cachedParsed = Array.isArray(parsed) ? parsed : EMPTY_ARRAY;
-    return cachedParsed;
-  } catch {
-    return EMPTY_ARRAY;
-  }
-};
-
-const writeWishlist = (items) => {
-  const raw = JSON.stringify(items);
-  try {
-    window.localStorage.setItem(STORAGE_KEY, raw);
-  } catch {
-    // Ignore storage errors (e.g. private browsing limits)
-  }
-  cachedRaw = raw;
-  cachedParsed = items;
-  notify();
-};
-
-const subscribe = (listener) => {
-  listeners.add(listener);
-  const handleStorage = (e) => {
-    if (e.key === STORAGE_KEY) {
-      cachedRaw = null;
-      listener();
-    }
-  };
-  window.addEventListener("storage", handleStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", handleStorage);
-  };
-};
-
-const getServerSnapshot = () => EMPTY_ARRAY;
+const getServerSnapshot = () => EMPTY_WISHLIST;
 
 const WishlistContext = createContext({
-  items: EMPTY_ARRAY,
+  items: EMPTY_WISHLIST,
   count: 0,
   isWishlisted: () => false,
   toggleWishlist: () => false,
@@ -71,59 +35,88 @@ const WishlistContext = createContext({
   clearWishlist: () => {},
 });
 
-const sanitizeProduct = (product) => {
-  const price = Number(product.price) || 0;
-  const discount = Number(product.discount) || 0;
-  const finalPrice =
-    typeof product.finalPrice === "number"
-      ? product.finalPrice
-      : Math.round(price - (price * discount) / 100);
-
-  return {
-    _id: String(product._id),
-    title: product.title || "",
-    image: product.image || "/placeholder-product.svg",
-    category: product.category || "",
-    price,
-    discount,
-    finalPrice,
-    ratings: Number(product.ratings) || 0,
-    reviews: Number(product.reviews) || 0,
-    sold: Number(product.sold) || 0,
-    stock: typeof product.stock === "number" ? product.stock : 1,
-  };
-};
-
 export const WishlistProvider = ({ children }) => {
-  const items = useSyncExternalStore(subscribe, readWishlist, getServerSnapshot);
+  const { data: session, status } = useSession();
+  const items = useSyncExternalStore(
+    subscribeWishlistStorage,
+    readWishlistStorage,
+    getServerSnapshot
+  );
+  const syncedEmailRef = useRef(null);
+  const userEmail = session?.user?.email?.toLowerCase() || "";
+  const isAuthed = status === "authenticated" && Boolean(userEmail);
+
+  // Merge guest localStorage wishlist into MongoDB once per signed-in user
+  useEffect(() => {
+    if (!isAuthed) {
+      syncedEmailRef.current = null;
+      return;
+    }
+    if (syncedEmailRef.current === userEmail) return;
+    syncedEmailRef.current = userEmail;
+
+    const guestIds = readWishlistStorage().map((item) => String(item._id));
+    syncGuestWishlist(guestIds)
+      .then((res) => {
+        if (res?.success && Array.isArray(res.items)) {
+          writeWishlistStorage(res.items);
+        }
+      })
+      .catch((err) => console.error("Wishlist sync error:", err));
+  }, [isAuthed, userEmail]);
 
   const isWishlisted = useCallback(
     (productId) => items.some((item) => String(item._id) === String(productId)),
     [items]
   );
 
-  const toggleWishlist = useCallback((product) => {
-    if (!product?._id) return false;
-    const current = readWishlist();
-    const id = String(product._id);
-    const exists = current.some((item) => String(item._id) === id);
-    if (exists) {
-      writeWishlist(current.filter((item) => String(item._id) !== id));
-      return false;
-    }
-    writeWishlist([sanitizeProduct(product), ...current]);
-    return true;
-  }, []);
+  const toggleWishlist = useCallback(
+    (product) => {
+      if (!product?._id) return false;
+      const current = readWishlistStorage();
+      const id = String(product._id);
+      const exists = current.some((item) => String(item._id) === id);
+      const next = exists
+        ? current.filter((item) => String(item._id) !== id)
+        : [sanitizeWishlistItem(product), ...current];
+      writeWishlistStorage(next);
 
-  const removeFromWishlist = useCallback((productId) => {
-    const id = String(productId);
-    const current = readWishlist();
-    writeWishlist(current.filter((item) => String(item._id) !== id));
-  }, []);
+      if (isAuthed) {
+        toggleWishlistDb(id).catch((err) => {
+          console.error("Wishlist toggle sync error:", err);
+          writeWishlistStorage(current);
+        });
+      }
+      return !exists;
+    },
+    [isAuthed]
+  );
+
+  const removeFromWishlist = useCallback(
+    (productId) => {
+      const id = String(productId);
+      const current = readWishlistStorage();
+      writeWishlistStorage(current.filter((item) => String(item._id) !== id));
+      if (isAuthed) {
+        removeWishlistDb(id).catch((err) => {
+          console.error("Wishlist remove sync error:", err);
+          writeWishlistStorage(current);
+        });
+      }
+    },
+    [isAuthed]
+  );
 
   const clearWishlist = useCallback(() => {
-    writeWishlist([]);
-  }, []);
+    const current = readWishlistStorage();
+    writeWishlistStorage([]);
+    if (isAuthed) {
+      clearWishlistDb().catch((err) => {
+        console.error("Wishlist clear sync error:", err);
+        writeWishlistStorage(current);
+      });
+    }
+  }, [isAuthed]);
 
   const value = useMemo(
     () => ({

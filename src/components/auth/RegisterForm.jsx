@@ -29,8 +29,9 @@ export const RegisterForm = () => {
     e.preventDefault();
     setLoading(true);
 
-    if (!form.email.endsWith("gmail.com")) {
-      Swal.fire({ title: "We only Accept Gmail", text: "Please use a Gmail account", icon: "error", confirmButtonColor: "#EF7426" });
+    const normalizedEmail = form.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      Swal.fire({ title: "Invalid Email", text: "Please enter a valid email address.", icon: "error", confirmButtonColor: "#EF7426" });
       setLoading(false);
       return;
     }
@@ -93,7 +94,7 @@ export const RegisterForm = () => {
             </span>
             <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">Create Account</h1>
             <p className="text-xs sm:text-[13px] text-gray-500 dark:text-gray-400 mt-0.5">
-              Sign up with Gmail or continue with Google.
+              Sign up with email or continue with Google.
             </p>
           </div>
 
@@ -107,10 +108,10 @@ export const RegisterForm = () => {
             </div>
 
             <div>
-              <label htmlFor="register-email" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Gmail Address</label>
+              <label htmlFor="register-email" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
               <div className="relative">
                 <FiMail className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input id="register-email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} className="w-full h-10 pl-9 pr-3.5 text-sm font-medium text-gray-900 bg-gray-50/60 focus:bg-white border border-gray-200 rounded-xl focus:border-[#EF7426] focus:ring-3 focus:ring-orange-500/15 outline-none transition-all placeholder:text-gray-400 dark:bg-white/[0.05] dark:focus:bg-white/[0.08] dark:border-white/15 dark:text-white" placeholder="you@gmail.com" required />
+                <input id="register-email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} className="w-full h-10 pl-9 pr-3.5 text-sm font-medium text-gray-900 bg-gray-50/60 focus:bg-white border border-gray-200 rounded-xl focus:border-[#EF7426] focus:ring-3 focus:ring-orange-500/15 outline-none transition-all placeholder:text-gray-400 dark:bg-white/[0.05] dark:focus:bg-white/[0.08] dark:border-white/15 dark:text-white" placeholder="you@example.com" required />
               </div>
             </div>
 

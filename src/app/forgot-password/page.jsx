@@ -1,22 +1,12 @@
 import Link from "next/link";
-import { FiArrowLeft, FiMail } from "react-icons/fi";
+import { FiArrowLeft } from "react-icons/fi";
 import Logo from "@/components/layouts/Logo";
+import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
 export const metadata = {
   title: "Forgot Password - Orvella",
-  description: "Get help recovering access to your Orvella account.",
+  description: "Request a secure link to reset your Orvella account password.",
 };
-
-const RECOVERY_OPTIONS = [
-  {
-    title: "Signed up with Google",
-    body: "Go back to Sign In and choose Continue with Google to access your account right away.",
-  },
-  {
-    title: "Signed up with Email & Password",
-    body: "Automated reset emails aren't enabled yet. Reach out to our support team and we'll help you restore access.",
-  },
-];
 
 const ForgotPasswordPage = () => {
   return (
@@ -43,41 +33,10 @@ const ForgotPasswordPage = () => {
           Forgot your password?
         </h1>
         <p className="text-xs sm:text-[13px] text-gray-500 dark:text-gray-400 mt-1.5 leading-relaxed">
-          Here are the quickest ways to get back into your Orvella account.
+          Enter your email address and we&apos;ll send a one-time reset link if an account exists.
         </p>
 
-        <div className="mt-5 space-y-2.5">
-          {RECOVERY_OPTIONS.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-xl border border-gray-200/80 dark:border-white/10 bg-gray-50/70 dark:bg-white/[0.03] px-4 py-3"
-            >
-              <p className="text-xs font-bold text-gray-900 dark:text-white">
-                {item.title}
-              </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
-                {item.body}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-6 flex flex-col sm:flex-row gap-2.5">
-          <Link
-            href="/contact"
-            className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-[13px] font-bold shadow-sm shadow-orange-500/20 transition-all whitespace-nowrap"
-          >
-            <FiMail className="w-4 h-4" />
-            Contact Support
-          </Link>
-          <Link
-            href="/login"
-            className="flex-1 h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1C1F26] text-gray-800 dark:text-gray-100 hover:border-[#EF7426] hover:text-[#EA580C] dark:hover:text-[#FB923C] text-[13px] font-semibold transition-colors whitespace-nowrap"
-          >
-            <FiArrowLeft className="w-4 h-4" />
-            Back to Sign In
-          </Link>
-        </div>
+        <ForgotPasswordForm />
       </div>
     </div>
   );

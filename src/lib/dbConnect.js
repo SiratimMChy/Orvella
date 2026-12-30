@@ -7,6 +7,9 @@ export const collections = {
     CART: 'cart',
     USERS: 'users',
     ORDER: 'orders',
+    WISHLIST: 'wishlist',
+    CONTACTS: 'contact_messages',
+    NEWSLETTER: 'newsletter_subscribers',
 };
 const { MongoClient, ServerApiVersion } = require('mongodb');
 

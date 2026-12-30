@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { FiArrowRight } from "react-icons/fi";
+import { FiArrowRight, FiLoader } from "react-icons/fi";
 import Swal from "sweetalert2";
+import { submitContactMessage } from "@/actions/server/contact";
 
 const TOPICS = [
   "Order Help",
@@ -20,6 +21,8 @@ const ContactForm = () => {
     message: "",
   });
 
+  const [sending, setSending] = useState(false);
+
   const handleChange = (e) => {
     setFormData((prev) => ({
       ...prev,
@@ -27,21 +30,43 @@ const ContactForm = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    Swal.fire({
-      title: "Message Sent!",
-      text: "Thank you for contacting Orvella! We'll get back to you soon.",
-      icon: "success",
-      confirmButtonColor: "#EF7426",
-      confirmButtonText: "Done",
-    });
-    setFormData({
-      name: "",
-      email: "",
-      subject: "Order Help",
-      message: "",
-    });
+    setSending(true);
+    try {
+      const res = await submitContactMessage(formData);
+      if (res?.success) {
+        Swal.fire({
+          title: "Message Sent",
+          text: res.message,
+          icon: "success",
+          confirmButtonColor: "#EF7426",
+          confirmButtonText: "Done",
+        });
+        setFormData({
+          name: "",
+          email: "",
+          subject: "Order Help",
+          message: "",
+        });
+      } else {
+        Swal.fire({
+          title: "Could Not Send",
+          text: res?.message || "Please check your details and try again.",
+          icon: "error",
+          confirmButtonColor: "#EF7426",
+        });
+      }
+    } catch {
+      Swal.fire({
+        title: "Error",
+        text: "Something went wrong. Please try again.",
+        icon: "error",
+        confirmButtonColor: "#EF7426",
+      });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -138,10 +163,15 @@ const ContactForm = () => {
         </p>
         <button
           type="submit"
-          className="group self-start sm:self-auto inline-flex items-center justify-center gap-2 h-9 sm:h-10 px-5 sm:px-6 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs sm:text-[13px] font-bold whitespace-nowrap shadow-sm shadow-orange-500/25 hover:shadow-md hover:shadow-orange-500/30 transition-all duration-200 cursor-pointer"
+          disabled={sending}
+          className="group self-start sm:self-auto inline-flex items-center justify-center gap-2 h-9 sm:h-10 px-5 sm:px-6 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs sm:text-[13px] font-bold whitespace-nowrap shadow-sm shadow-orange-500/25 hover:shadow-md hover:shadow-orange-500/30 disabled:opacity-60 transition-all duration-200 cursor-pointer"
         >
-          Send Message
-          <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          {sending ? "Sending..." : "Send Message"}
+          {sending ? (
+            <FiLoader className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          )}
         </button>
       </div>
     </form>

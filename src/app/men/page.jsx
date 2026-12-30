@@ -29,7 +29,7 @@ const MenPage = () => {
         );
         if (isMounted) setProducts(menProducts);
       } catch (err) {
-        console.log(err);
+        console.error(err);
       } finally {
         if (isMounted) setLoading(false);
       }
