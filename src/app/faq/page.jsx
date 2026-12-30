@@ -21,9 +21,6 @@ const FAQPage = () => {
     <section className="w-full md:w-11/12 max-w-7xl mx-auto px-3 sm:px-4 md:px-0 py-7 lg:py-10">
       <div className="max-w-4xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
-          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200/70 dark:border-orange-500/25 text-[#EA580C] dark:text-[#FB923C] text-xs font-bold uppercase tracking-wider mb-4">
-            Help Center
-          </span>
           <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-gray-900 dark:text-white tracking-tight mb-3">
             Frequently Asked{" "}
             <span className="bg-gradient-to-r from-[#F97316] to-[#EA580C] bg-clip-text text-transparent">
@@ -33,6 +30,19 @@ const FAQPage = () => {
           <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
             Find quick answers about orders, shipping, returns, payments, and sizing at Orvella.
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
+            <Link href="/returns" className="hover:text-[#EA580C] dark:hover:text-[#FB923C] transition-colors">
+              Return Policy
+            </Link>
+            <span aria-hidden="true" className="text-gray-300 dark:text-white/20">·</span>
+            <Link href="/privacy" className="hover:text-[#EA580C] dark:hover:text-[#FB923C] transition-colors">
+              Privacy Policy
+            </Link>
+            <span aria-hidden="true" className="text-gray-300 dark:text-white/20">·</span>
+            <Link href="/terms" className="hover:text-[#EA580C] dark:hover:text-[#FB923C] transition-colors">
+              Terms &amp; Conditions
+            </Link>
+          </div>
         </div>
 
         <div className="space-y-6">

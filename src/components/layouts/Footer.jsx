@@ -83,10 +83,24 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-white/10 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[11.5px] text-gray-400">
-            &copy; {new Date().getFullYear()}{" "}
-            <span className="text-[#FB923C] font-semibold">Orvella</span>. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 text-[11.5px] text-gray-400">
+            <p>
+              &copy; {new Date().getFullYear()}{" "}
+              <span className="text-[#FB923C] font-semibold">Orvella</span>. All rights reserved.
+            </p>
+            <span aria-hidden="true" className="hidden sm:inline text-white/20">|</span>
+            <div className="flex items-center gap-3">
+              <Link href="/returns" className="hover:text-[#FB923C] transition-colors">
+                Returns
+              </Link>
+              <Link href="/privacy" className="hover:text-[#FB923C] transition-colors">
+                Privacy
+              </Link>
+              <Link href="/terms" className="hover:text-[#FB923C] transition-colors">
+                Terms
+              </Link>
+            </div>
+          </div>
 
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             {PAYMENT_BADGES.map((method) => (
